@@ -61,6 +61,18 @@ test("missing marker falls back to paid authoritative receipt and renders the re
   assert.ok(view.getByRole("dialog"));
 });
 
+test("view receipt opens the read-only receipt route after payment", async () => {
+  const view = renderCompletion({ readMarker: () => marker() });
+  const link = await view.findByRole("link", { name: "View receipt" });
+  assert.equal(link.getAttribute("href"), "/receipt/receipt-a");
+});
+
+test("paid receipt remains available when the completion marker is missing", async () => {
+  const view = renderCompletion({ loadBill: async () => paidReceipt(null) });
+  const link = await view.findByRole("link", { name: "View receipt" });
+  assert.equal(link.getAttribute("href"), "/receipt/receipt-a");
+});
+
 test("incomplete marker falls back to paid authoritative receipt and renders the review modal", async () => {
   const view = renderCompletion({ readMarker: () => marker() });
   assert.ok(await view.findByRole("button", { name: /Rate us on Google/i }));

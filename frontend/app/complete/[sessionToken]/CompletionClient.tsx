@@ -52,14 +52,16 @@ export default function CompletionClient({
 
       try {
         const bill = await loadBill(sessionToken, authoritativeReceiptToken);
-        if (cancelled || !shouldShowGoogleReviewPrompt(bill.status, bill.google_review_url)) return;
+        if (cancelled || bill.status !== "paid") return;
 
         const paidMarker = buildPaidCompletionMarker(bill, sessionToken);
         if (paidMarker) {
           markCompletedSession(paidMarker);
           setMarker(paidMarker);
         }
-        setResolvedReviewUrl(bill.google_review_url!.trim());
+        if (shouldShowGoogleReviewPrompt(bill.status, bill.google_review_url)) {
+          setResolvedReviewUrl(bill.google_review_url!.trim());
+        }
       } catch {
         // The completion screen remains usable if authoritative receipt lookup fails.
       }
@@ -165,7 +167,7 @@ export default function CompletionClient({
           <div className="mt-7 grid gap-3">
             {marker?.receiptToken ? (
               <a
-                href={`/bill/${encodeURIComponent(sessionToken)}?receipt=${encodeURIComponent(marker.receiptToken)}`}
+                href={`/receipt/${encodeURIComponent(marker.receiptToken)}`}
                 className="flex min-h-12 items-center justify-center rounded-xl bg-orange-600 px-5 py-3 text-sm font-black text-white"
               >
                 View receipt

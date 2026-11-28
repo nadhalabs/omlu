@@ -45,6 +45,7 @@ test("terminal screen preserves receipt access and exposes only completion actio
   assert.match(completion, /Payment successful/);
   assert.match(completion, /Your dining session has ended\. Thank you for visiting/);
   assert.match(completion, /View receipt/);
+  assert.match(completion, /href=\{`\/receipt\/\$\{encodeURIComponent\(marker\.receiptToken\)\}`\}/);
   assert.match(completion, />Close</);
   assert.doesNotMatch(completion, /Table not available|Retry|Start ordering|Join code/);
 });
