@@ -102,6 +102,35 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html.omlu-theme-transition::view-transition-old(root),
+  html.omlu-theme-transition::view-transition-new(root) {
+    animation: none;
+  }
+
+  html.omlu-theme-transition::view-transition-new(root) {
+    mask-image: radial-gradient(circle closest-side, #000 78%, transparent 100%);
+    mask-position: center;
+    mask-repeat: no-repeat;
+    animation: omlu-theme-reveal 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes omlu-theme-reveal {
+  from { mask-size: 1px 1px; }
+  to { mask-size: var(--omlu-theme-reveal-diameter) var(--omlu-theme-reveal-diameter); }
+}
+
+.omlu-theme-fallback-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  mask-image: radial-gradient(circle closest-side, #000 78%, transparent 100%);
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
 .omlu-lead-input {
   min-height: 48px;
   width: 100%;

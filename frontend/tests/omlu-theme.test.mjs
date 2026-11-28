@@ -41,6 +41,19 @@ test("theme provider supports persistence, system changes, and the html dark cla
   assert.match(provider, /document\.documentElement\.classList\.toggle\("dark"/);
 });
 
+test("explicit theme changes reveal from the screen center with an instant reduced-motion fallback", () => {
+  assert.match(provider, /document\.startViewTransition\(applyPreference\)/);
+  assert.match(provider, /if \(!document\.startViewTransition\)/);
+  assert.match(provider, /overlay\.animate\(/);
+  assert.match(globals, /\.omlu-theme-fallback-reveal/);
+  assert.match(provider, /prefers-reduced-motion: reduce/);
+  assert.match(provider, /Math\.hypot\(window\.innerWidth \/ 2, window\.innerHeight \/ 2\)/);
+  assert.match(globals, /@keyframes omlu-theme-reveal/);
+  assert.match(globals, /mask-image: radial-gradient\(circle closest-side, #000 78%, transparent 100%\)/);
+  assert.match(globals, /mask-size: var\(--omlu-theme-reveal-diameter\)/);
+  assert.match(globals, /::view-transition-new\(root\)/);
+});
+
 test("Admin theme control lives in Settings (Appearance section), not in the sidebar", () => {
   // The sidebar was simplified: ThemeToggle is no longer rendered in the admin layout.
   assert.doesNotMatch(adminLayout, /<ThemeToggle/);
