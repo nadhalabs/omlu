@@ -20,6 +20,10 @@ export const metadata: Metadata = {
   title: "OMLU",
   description: "Restaurant ordering and operations with OMLU.",
   applicationName: "OMLU",
+  icons: {
+    icon: { url: "/favicon-96x96.png", type: "image/png", sizes: "96x96" },
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
+  },
 };
 
 export default function RootLayout({
