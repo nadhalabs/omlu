@@ -4,6 +4,13 @@ import LoginClient from "./LoginClient";
 import { backendUrl } from "@/lib/backendUrl";
 import { roleHomePath } from "@/lib/roleRoutes";
 import { CurrentStaffResponse } from "@/lib/types";
+import { publicPageMetadata } from "@/lib/publicSeo";
+
+export const metadata = publicPageMetadata(
+  "/login",
+  "Sign In | OMLU",
+  "Sign in to your restaurant's OMLU workspace with your restaurant username and staff credentials.",
+);
 
 export default async function LoginPage() {
   const token = (await cookies()).get("staff_token")?.value;

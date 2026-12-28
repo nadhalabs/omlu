@@ -1,22 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { publicPageMetadata } from "@/lib/publicSeo";
 import { LandingThemeToggle } from "@/components/LandingThemeToggle";
 import { FAQ_ITEMS } from "./faqContent";
 
-const description =
-  "Answers to common questions about OMLU restaurant software, QR ordering, kitchen display, staff operations and billing.";
-
-export const metadata: Metadata = {
-  title: "FAQ | OMLU",
-  description,
-  alternates: { canonical: "https://omlu.in/faq" },
-  openGraph: {
-    title: "FAQ | OMLU",
-    description,
-    type: "website",
-    url: "https://omlu.in/faq",
-  },
-};
+export const metadata = publicPageMetadata(
+  "/faq",
+  "FAQ | OMLU",
+  "Answers to common questions about OMLU restaurant software, QR ordering, kitchen display, staff operations and billing.",
+);
 
 export default function FaqPage() {
   const structuredData = {
@@ -106,6 +97,8 @@ export default function FaqPage() {
           <span>OMLU · Built by Nadha Labs</span>
           <div className="flex items-center gap-4 font-semibold">
             <Link href="/" className="hover:text-orange-600">Home</Link>
+            <Link href="/product" className="hover:text-orange-600">Product</Link>
+            <Link href="/pricing" className="hover:text-orange-600">Pricing</Link>
             <Link href="/privacy" className="hover:text-orange-600">Privacy</Link>
             <Link href="/terms" className="hover:text-orange-600">Terms</Link>
           </div>

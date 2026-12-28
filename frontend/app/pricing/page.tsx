@@ -1,22 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { LandingThemeToggle } from "@/components/LandingThemeToggle";
+import { publicPageMetadata } from "@/lib/publicSeo";
 import styles from "./pricing.module.css";
 
-const description =
-  "Simple OMLU plans for restaurants, with QR ordering, kitchen operations, billing, reporting and more.";
-
-export const metadata: Metadata = {
-  title: "Pricing | OMLU",
-  description,
-  alternates: { canonical: "https://omlu.in/pricing" },
-  openGraph: {
-    title: "Pricing | OMLU",
-    description,
-    type: "website",
-    url: "https://omlu.in/pricing",
-  },
-};
+export const metadata = publicPageMetadata(
+  "/pricing",
+  "Pricing | OMLU",
+  "Simple OMLU plans for restaurants, with QR ordering, kitchen operations, billing, reporting and more.",
+);
 
 type Plan = {
   name: string;
@@ -26,6 +17,7 @@ type Plan = {
   yearlySavings?: string;
   description: string;
   cta: string;
+  ctaHref: "/register" | "/#demo";
   features: { label: string; available?: boolean }[];
   recommended?: boolean;
 };
@@ -38,7 +30,8 @@ const plans: Plan[] = [
     yearlyEffective: "₹417",
     yearlySavings: "Save ₹989",
     description: "For small cafés and small restaurants.",
-    cta: "Get Lite",
+    cta: "Get Started",
+    ctaHref: "/register",
     features: [
       { label: "QR ordering" },
       { label: "Dine-in, takeaway & Quick Sale" },
@@ -56,7 +49,8 @@ const plans: Plan[] = [
     yearlyEffective: "₹833",
     yearlySavings: "Save ₹1,989",
     description: "Best for most restaurants.",
-    cta: "Choose Standard",
+    cta: "Get Started",
+    ctaHref: "/register",
     recommended: true,
     features: [
       { label: "Everything in Lite" },
@@ -76,7 +70,8 @@ const plans: Plan[] = [
     yearlyEffective: "₹1,667",
     yearlySavings: "Save ₹3,989",
     description: "For restaurants that need deeper control.",
-    cta: "Go Pro",
+    cta: "Book a Demo",
+    ctaHref: "/#demo",
     features: [
       { label: "Everything in Standard" },
       { label: "HSN/SAC reports" },
@@ -91,6 +86,7 @@ const plans: Plan[] = [
     price: "Talk to us",
     description: "For larger or unique operational requirements.",
     cta: "Talk to us",
+    ctaHref: "/#demo",
     features: [
       { label: "Everything in Pro" },
       { label: "Tailored setup" },
@@ -112,6 +108,7 @@ export default function PricingPage() {
           <Link href="/" className={styles.wordmark} aria-label="OMLU Home">OMLU</Link>
           <nav className={styles.nav} aria-label="Public navigation">
             <Link href="/">Home</Link>
+            <Link href="/product">Product</Link>
             <Link href="/faq">FAQ</Link>
             <span aria-current="page">Pricing</span>
             <Link href="/login">Sign In</Link>
@@ -160,7 +157,7 @@ export default function PricingPage() {
                     </div>
                   </div>
                   <p className={styles.description}>{plan.description}</p>
-                  <button type="button" className={styles.cta}>{plan.cta} <span aria-hidden="true">→</span></button>
+                  <Link href={plan.ctaHref} className={styles.cta}>{plan.cta} <span aria-hidden="true">→</span></Link>
                   <ul className={styles.features}>
                     {plan.features.map((feature) => {
                       const available = feature.available !== false;

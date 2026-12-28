@@ -7,6 +7,7 @@ import uuid
 import base64
 import hashlib
 import hmac
+from contextlib import suppress
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -465,12 +466,26 @@ class RedisRealtimeBroker(RealtimeBroker):
                 with _metrics_lock:
                     metrics.redis_subscribe_failures += 1
                     metrics.redis_available = False
-                await asyncio.sleep(1)
-                current_pubsub = await self._reconnect_subscription(
-                    subscriber_id,
-                    current_pubsub,
-                    channels,
-                )
+                retry_delay = 1
+                while True:
+                    await asyncio.sleep(retry_delay)
+                    try:
+                        current_pubsub = await self._reconnect_subscription(
+                            subscriber_id,
+                            current_pubsub,
+                            channels,
+                        )
+                        break
+                    except Exception as reconnect_error:
+                        logger.warning(
+                            "realtime.redis.reconnect_failed subscriber_id=%s error=%s",
+                            subscriber_id,
+                            reconnect_error.__class__.__name__,
+                        )
+                        with _metrics_lock:
+                            metrics.redis_subscribe_failures += 1
+                            metrics.redis_available = False
+                        retry_delay = min(retry_delay * 2, 8)
 
     async def _reconnect_subscription(
         self,
@@ -484,15 +499,23 @@ class RedisRealtimeBroker(RealtimeBroker):
             pass
         client = self._new_client()
         pubsub = client.pubsub()
-        await pubsub.subscribe(*channels)
-        subscription = self._subscribers.get(subscriber_id)
-        if subscription:
-            try:
-                await subscription["client"].close()
-            except Exception:
-                pass
-            subscription["client"] = client
-            subscription["pubsub"] = pubsub
+        try:
+            await pubsub.subscribe(*channels)
+            subscription = self._subscribers.get(subscriber_id)
+            if subscription is None:
+                raise asyncio.CancelledError
+        except (Exception, asyncio.CancelledError):
+            with suppress(Exception):
+                await pubsub.close()
+            with suppress(Exception):
+                await client.close()
+            raise
+
+        previous_client = subscription["client"]
+        subscription["client"] = client
+        subscription["pubsub"] = pubsub
+        with suppress(Exception):
+            await previous_client.close()
         logger.info(
             "realtime.redis.subscription_reconnected subscriber_id=%s channel_count=%d",
             subscriber_id,

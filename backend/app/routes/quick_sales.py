@@ -378,125 +378,130 @@ def create_quick_sale(
     now = datetime.datetime.now(datetime.timezone.utc)
     is_completed = (body.sale_type == "late_entry")
 
-    invoice_number = None
-    invoice_date = None
-    if restaurant.gst_enabled and is_completed:
-        invoice_number, invoice_date = generate_invoice_number(db, restaurant, now=now)
-
-    sale = QuickSale(
-        restaurant_id=current_user.restaurant_id, order_number="PENDING", public_token=f"qs_{secrets.token_urlsafe(24)}",
-        idempotency_key=key, idempotency_request_hash=payload_hash, sale_type=body.sale_type, source=body.sale_type,
-        status="completed" if is_completed else "pending", note=body.note,
-        reason=(body.reason or "Unrecorded verbal order") if body.sale_type == "late_entry" else None,
-        subtotal=totals.subtotal, discount_amount=totals.discount_amount,
-        taxable_amount=totals.taxable_amount, tax_amount=totals.tax_amount,
-        gst_enabled_snapshot=restaurant.gst_enabled, gst_rate=totals.gst_rate,
-        cgst_amount=totals.cgst_amount, sgst_amount=totals.sgst_amount,
-        igst_amount=totals.igst_amount, total_amount=totals.total_amount,
-        tax_mode_snapshot=restaurant.tax_mode,
-        gstin_snapshot=restaurant.gstin if restaurant.gst_enabled else None,
-        legal_business_name_snapshot=restaurant.legal_business_name if restaurant.gst_enabled else None,
-        billing_address_snapshot=restaurant.registered_billing_address if restaurant.gst_enabled else None,
-        state_name_snapshot=restaurant.gst_state_name if restaurant.gst_enabled else None,
-        state_code_snapshot=restaurant.gst_state_code if restaurant.gst_enabled else None,
-        customer_tax_type=customer_tax_type,
-        customer_gstin_snapshot=customer_gstin if (restaurant.gst_enabled and customer_tax_type == "b2b") else None,
-        customer_legal_name_snapshot=customer_legal_name if (restaurant.gst_enabled and customer_tax_type == "b2b") else None,
-        customer_billing_address_snapshot=customer_billing_address if (restaurant.gst_enabled and customer_tax_type == "b2b") else None,
-        customer_state_code_snapshot=customer_state_code if (restaurant.gst_enabled and customer_tax_type == "b2b") else None,
-        customer_state_name_snapshot=customer_state_name if (restaurant.gst_enabled and customer_tax_type == "b2b") else None,
-        place_of_supply_code_snapshot=place_of_supply_code if restaurant.gst_enabled else None,
-        invoice_number=invoice_number,
-        invoice_date=invoice_date,
-        payment_method=body.payment_method,
-        entered_by_staff_id=current_user.id, entered_by_name=current_user.name, entered_by_role=current_user.role,
-        paid_by_staff_id=current_user.id if is_completed else None,
-        paid_by_name=current_user.name if is_completed else None,
-        paid_by_role=current_user.role if is_completed else None,
-        completed_at=now if is_completed else None,
-    )
-    business_date = restaurant_business_date(current_user.restaurant, now=now)
-    sequence = db.execute(
-        pg_insert(RestaurantDailySequence)
-        .values(
-            restaurant_id=current_user.restaurant_id,
-            sequence_date=business_date,
-            last_value=1,
-        )
-        .on_conflict_do_update(
-            constraint="uq_restaurant_daily_sequence_date",
-            set_={"last_value": RestaurantDailySequence.last_value + 1},
-        )
-        .returning(RestaurantDailySequence.last_value)
-    ).scalar_one()
-    sale.order_number = f"QS-{business_date:%Y%m%d}-{sequence:04d}"
-    db.add(sale); db.flush()
-    for priced in priced_items:
-        sale_item = QuickSaleItem(
-            menu_item_id=priced.menu_item_id,
-            category_id_snapshot=priced.category_id_snapshot,
-            category_name_snapshot=priced.category_name_snapshot,
-            item_name=priced.item_name,
-            quantity=priced.quantity,
-            base_price=priced.base_price,
-            unit_price=priced.unit_price,
-            total_price=priced.total_price,
-            item_note=priced.item_note,
-            hsn_sac_code_snapshot=priced.hsn_sac_code_snapshot,
-            gst_rate_snapshot=sale.gst_rate if (is_completed and sale.gst_enabled_snapshot) else None,
-        )
-        for option in priced.selected_options:
-            sale_item.selected_options.append(QuickSaleItemSelectedOption(
-                menu_option_id=option.menu_option_id,
-                menu_option_group_id=option.menu_option_group_id,
-                option_name=option.option_name,
-                kitchen_display_name=option.kitchen_display_name,
-                group_name=option.group_name,
-                option_type=option.option_type,
-                price_delta=option.price_delta,
-                quantity=option.quantity,
-                display_order=option.display_order,
-            ))
-        sale.items.append(sale_item)
-    db.flush()
-    if sale.sale_type == "takeaway" and getattr(current_user.restaurant, "kitchen_mode", "kds") == "direct_print":
-        db.add(KitchenPrintJob(
-            restaurant_id=current_user.restaurant_id,
-            quick_sale_id=sale.id,
-            document_type="initial_kot",
-            idempotency_key=f"quick_sale:{sale.id}:initial_kot",
-            payload=json.dumps({
-                "document_type": "initial_kot", "service_type": "takeaway",
-                "quick_sale_id": sale.id, "order_number": sale.order_number, "note": sale.note,
-                "items": [{"id": item.id, "name": item.item_name, "quantity": item.quantity, "note": item.item_note,
-                           "options": [option.kitchen_display_name or option.option_name for option in item.selected_options]}
-                          for item in sale.items],
-            }),
-        ))
-    _audit(db, current_user, sale, "quick_sale_created", {"type": sale.sale_type, "total": str(totals.total_amount), "payment_method": body.payment_method})
-    if sale.status == "completed":
-        payment = Payment(
-            restaurant_id=current_user.restaurant_id,
-            quick_sale_id=sale.id,
-            idempotency_key=key,
-            method=body.payment_method,
-            amount=sale.total_amount,
-            recorded_by_staff_id=current_user.id,
-        )
-        db.add(payment)
-        db.flush()
-        db.add(RevenueEntry(
-            restaurant_id=current_user.restaurant_id,
-            payment_id=payment.id,
-            amount=sale.total_amount,
-            currency=current_user.restaurant.currency,
-            occurred_at=now,
-        ))
-        _audit(db, current_user, sale, "quick_sale_completed", {"payment_method": body.payment_method})
     try:
+        invoice_number = None
+        invoice_date = None
+        if restaurant.gst_enabled and is_completed:
+            invoice_number, invoice_date = generate_invoice_number(db, restaurant, now=now)
+
+        sale = QuickSale(
+            restaurant_id=current_user.restaurant_id, order_number="PENDING", public_token=f"qs_{secrets.token_urlsafe(24)}",
+            idempotency_key=key, idempotency_request_hash=payload_hash, sale_type=body.sale_type, source=body.sale_type,
+            status="completed" if is_completed else "pending", note=body.note,
+            reason=(body.reason or "Unrecorded verbal order") if body.sale_type == "late_entry" else None,
+            subtotal=totals.subtotal, discount_amount=totals.discount_amount,
+            taxable_amount=totals.taxable_amount, tax_amount=totals.tax_amount,
+            gst_enabled_snapshot=restaurant.gst_enabled, gst_rate=totals.gst_rate,
+            cgst_amount=totals.cgst_amount, sgst_amount=totals.sgst_amount,
+            igst_amount=totals.igst_amount, total_amount=totals.total_amount,
+            tax_mode_snapshot=restaurant.tax_mode,
+            gstin_snapshot=restaurant.gstin if restaurant.gst_enabled else None,
+            legal_business_name_snapshot=restaurant.legal_business_name if restaurant.gst_enabled else None,
+            billing_address_snapshot=restaurant.registered_billing_address if restaurant.gst_enabled else None,
+            state_name_snapshot=restaurant.gst_state_name if restaurant.gst_enabled else None,
+            state_code_snapshot=restaurant.gst_state_code if restaurant.gst_enabled else None,
+            customer_tax_type=customer_tax_type,
+            customer_gstin_snapshot=customer_gstin if (restaurant.gst_enabled and customer_tax_type == "b2b") else None,
+            customer_legal_name_snapshot=customer_legal_name if (restaurant.gst_enabled and customer_tax_type == "b2b") else None,
+            customer_billing_address_snapshot=customer_billing_address if (restaurant.gst_enabled and customer_tax_type == "b2b") else None,
+            customer_state_code_snapshot=customer_state_code if (restaurant.gst_enabled and customer_tax_type == "b2b") else None,
+            customer_state_name_snapshot=customer_state_name if (restaurant.gst_enabled and customer_tax_type == "b2b") else None,
+            place_of_supply_code_snapshot=place_of_supply_code if restaurant.gst_enabled else None,
+            invoice_number=invoice_number,
+            invoice_date=invoice_date,
+            payment_method=body.payment_method,
+            entered_by_staff_id=current_user.id, entered_by_name=current_user.name, entered_by_role=current_user.role,
+            paid_by_staff_id=current_user.id if is_completed else None,
+            paid_by_name=current_user.name if is_completed else None,
+            paid_by_role=current_user.role if is_completed else None,
+            completed_at=now if is_completed else None,
+        )
+        business_date = restaurant_business_date(current_user.restaurant, now=now)
+        sequence = db.execute(
+            pg_insert(RestaurantDailySequence)
+            .values(
+                restaurant_id=current_user.restaurant_id,
+                sequence_date=business_date,
+                last_value=1,
+            )
+            .on_conflict_do_update(
+                constraint="uq_restaurant_daily_sequence_date",
+                set_={"last_value": RestaurantDailySequence.last_value + 1},
+            )
+            .returning(RestaurantDailySequence.last_value)
+        ).scalar_one()
+        sale.order_number = f"QS-{business_date:%Y%m%d}-{sequence:04d}"
+        db.add(sale); db.flush()
+        for priced in priced_items:
+            sale_item = QuickSaleItem(
+                menu_item_id=priced.menu_item_id,
+                category_id_snapshot=priced.category_id_snapshot,
+                category_name_snapshot=priced.category_name_snapshot,
+                item_name=priced.item_name,
+                quantity=priced.quantity,
+                base_price=priced.base_price,
+                unit_price=priced.unit_price,
+                total_price=priced.total_price,
+                item_note=priced.item_note,
+                hsn_sac_code_snapshot=priced.hsn_sac_code_snapshot,
+                gst_rate_snapshot=sale.gst_rate if (is_completed and sale.gst_enabled_snapshot) else None,
+            )
+            for option in priced.selected_options:
+                sale_item.selected_options.append(QuickSaleItemSelectedOption(
+                    menu_option_id=option.menu_option_id,
+                    menu_option_group_id=option.menu_option_group_id,
+                    option_name=option.option_name,
+                    kitchen_display_name=option.kitchen_display_name,
+                    group_name=option.group_name,
+                    option_type=option.option_type,
+                    price_delta=option.price_delta,
+                    quantity=option.quantity,
+                    display_order=option.display_order,
+                ))
+            sale.items.append(sale_item)
+        db.flush()
+        if sale.sale_type == "takeaway" and getattr(current_user.restaurant, "kitchen_mode", "kds") == "direct_print":
+            db.add(KitchenPrintJob(
+                restaurant_id=current_user.restaurant_id,
+                quick_sale_id=sale.id,
+                document_type="initial_kot",
+                idempotency_key=f"quick_sale:{sale.id}:initial_kot",
+                payload=json.dumps({
+                    "document_type": "initial_kot", "service_type": "takeaway",
+                    "quick_sale_id": sale.id, "order_number": sale.order_number, "note": sale.note,
+                    "items": [{"id": item.id, "name": item.item_name, "quantity": item.quantity, "note": item.item_note,
+                               "options": [option.kitchen_display_name or option.option_name for option in item.selected_options]}
+                              for item in sale.items],
+                }),
+            ))
+        _audit(db, current_user, sale, "quick_sale_created", {"type": sale.sale_type, "total": str(totals.total_amount), "payment_method": body.payment_method})
+        if sale.status == "completed":
+            payment = Payment(
+                restaurant_id=current_user.restaurant_id,
+                quick_sale_id=sale.id,
+                idempotency_key=key,
+                method=body.payment_method,
+                amount=sale.total_amount,
+                recorded_by_staff_id=current_user.id,
+            )
+            db.add(payment)
+            db.flush()
+            db.add(RevenueEntry(
+                restaurant_id=current_user.restaurant_id,
+                payment_id=payment.id,
+                amount=sale.total_amount,
+                currency=current_user.restaurant.currency,
+                occurred_at=now,
+            ))
+            _audit(db, current_user, sale, "quick_sale_completed", {"payment_method": body.payment_method})
         db.commit()
-    except IntegrityError:
+    except IntegrityError as error:
         db.rollback()
+        constraint = getattr(getattr(error.orig, "diag", None), "constraint_name", None)
+        if constraint == "uq_payment_restaurant_idempotency":
+            raise HTTPException(409, "This payment request already belongs to another transaction.") from error
+        if constraint != "uq_quick_sale_restaurant_idempotency":
+            raise
         existing = db.query(QuickSale).options(
             selectinload(QuickSale.items).selectinload(QuickSaleItem.selected_options)
         ).filter(
@@ -536,17 +541,34 @@ def confirm_quick_sale_payment(
         raise HTTPException(status_code=409, detail="Only a served unpaid Takeaway can be completed")
     now = datetime.datetime.now(datetime.timezone.utc)
 
-    if sale.gst_enabled_snapshot:
-        if not sale.invoice_number:
-            sale.invoice_number, sale.invoice_date = generate_invoice_number(db, current_user.restaurant, now=now)
-        for item in sale.items:
-            if item.gst_rate_snapshot is None:
-                item.gst_rate_snapshot = sale.gst_rate
+    try:
+        if sale.gst_enabled_snapshot:
+            if not sale.invoice_number:
+                sale.invoice_number, sale.invoice_date = generate_invoice_number(db, current_user.restaurant, now=now)
+            for item in sale.items:
+                if item.gst_rate_snapshot is None:
+                    item.gst_rate_snapshot = sale.gst_rate
 
-    sale.status = "completed"; sale.payment_method = body.method; sale.payment_idempotency_key = key; sale.payment_request_hash = payload_hash; sale.paid_by_staff_id = current_user.id; sale.paid_by_name = current_user.name; sale.paid_by_role = current_user.role; sale.completed_at = now
-    payment = Payment(restaurant_id=current_user.restaurant_id, quick_sale_id=sale.id, idempotency_key=key, method=body.method, amount=sale.total_amount, recorded_by_staff_id=current_user.id)
-    db.add(payment); db.flush()
-    db.add(RevenueEntry(restaurant_id=current_user.restaurant_id, payment_id=payment.id, amount=sale.total_amount, currency=current_user.restaurant.currency, occurred_at=now))
-    _audit(db, current_user, sale, "quick_sale_payment_confirmed", {"payment_method": body.method}); db.commit(); db.refresh(sale)
+        sale.status = "completed"
+        sale.payment_method = body.method
+        sale.payment_idempotency_key = key
+        sale.payment_request_hash = payload_hash
+        sale.paid_by_staff_id = current_user.id
+        sale.paid_by_name = current_user.name
+        sale.paid_by_role = current_user.role
+        sale.completed_at = now
+        payment = Payment(restaurant_id=current_user.restaurant_id, quick_sale_id=sale.id, idempotency_key=key, method=body.method, amount=sale.total_amount, recorded_by_staff_id=current_user.id)
+        db.add(payment)
+        db.flush()
+        db.add(RevenueEntry(restaurant_id=current_user.restaurant_id, payment_id=payment.id, amount=sale.total_amount, currency=current_user.restaurant.currency, occurred_at=now))
+        _audit(db, current_user, sale, "quick_sale_payment_confirmed", {"payment_method": body.method})
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        constraint = getattr(getattr(error.orig, "diag", None), "constraint_name", None)
+        if constraint in {"uq_quick_sale_payment_idempotency", "uq_payment_restaurant_idempotency"}:
+            raise HTTPException(409, "This payment request already belongs to another transaction.") from error
+        raise
+    db.refresh(sale)
     publish_event(EVENT_QUICK_SALE_COMPLETED, restaurant_id=current_user.restaurant_id, channels=[restaurant_channel(current_user.restaurant_id, "operations"), restaurant_channel(current_user.restaurant_id, "staff"), restaurant_channel(current_user.restaurant_id, "admin")], resource_id=sale.id, state={"order_number": sale.order_number, "source": sale.source, "status": sale.status})
     return _serialize(sale)

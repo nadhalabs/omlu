@@ -1,11 +1,12 @@
-import { Metadata } from "next";
 import LegalLayout from "@/components/LegalLayout";
 import { legalConfig } from "@/lib/legalConfig";
+import { publicPageMetadata } from "@/lib/publicSeo";
 
-export const metadata: Metadata = {
-  title: "Service Availability, Printing & Support Policy | OMLU",
-  description: "Detailed operational guidelines regarding cloud service requirements, thermal printing mechanics, internet fallbacks, and support channels for OMLU.",
-};
+export const metadata = publicPageMetadata(
+  "/service-policy",
+  "Service Availability, Printing & Support Policy | OMLU",
+  "Detailed operational guidelines regarding cloud service requirements, thermal printing mechanics, internet fallbacks, and support channels for OMLU.",
+);
 
 const TOC = [
   { id: "s1", label: "1. Cloud Service & Internet Requirement" },

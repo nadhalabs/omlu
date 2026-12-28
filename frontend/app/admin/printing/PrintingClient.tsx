@@ -37,6 +37,7 @@ export default function PrintingClient() {
   const { confirm: confirmDialog, toast } = useOmluUi();
   const [bridge, setBridge] = useState<BridgeHealth | null>(null);
   const [installations, setInstallations] = useState<PrintBridgeInstallation[]>([]);
+  const [lastHealthCheckAt, setLastHealthCheckAt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("all");
@@ -107,6 +108,7 @@ export default function PrintingClient() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load OMLU Print status.");
     } finally {
+      setLastHealthCheckAt(Date.now());
       setLoading(false);
     }
   }, []);
@@ -429,7 +431,7 @@ export default function PrintingClient() {
     .filter((item) => item.status === "paired" && !item.revoked_at)
     .sort((a, b) => Date.parse(b.last_seen_at || b.created_at || "") - Date.parse(a.last_seen_at || a.created_at || ""))[0];
   const lastSeenMs = activeInstallation?.last_seen_at ? Date.parse(activeInstallation.last_seen_at) : 0;
-  const cloudConnected = Boolean(lastSeenMs && Date.now() - lastSeenMs < 90000);
+  const cloudConnected = Boolean(lastSeenMs && lastHealthCheckAt && lastHealthCheckAt - lastSeenMs < 90000);
   const failedJob = recentJobs.find((job) => job.state === "failed");
   const needsAttention = cloudConnected && Boolean(profiles.length === 0 || failedJob || profiles.some((profile) => !profile.enabled || !profile.lastSuccessfulTestAt || bridge?.printer_readiness?.[profile.id] === false));
   const primaryState = !activeInstallation

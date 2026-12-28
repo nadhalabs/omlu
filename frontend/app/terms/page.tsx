@@ -1,11 +1,12 @@
-import { Metadata } from "next";
 import LegalLayout from "@/components/LegalLayout";
 import { legalConfig } from "@/lib/legalConfig";
+import { publicPageMetadata } from "@/lib/publicSeo";
 
-export const metadata: Metadata = {
-  title: "Terms of Service | OMLU",
-  description: "Terms of Service governing the use of OMLU restaurant operations software provided by Nadha Labs in India.",
-};
+export const metadata = publicPageMetadata(
+  "/terms",
+  "Terms of Service | OMLU",
+  "Terms of Service governing the use of OMLU restaurant operations software provided by Nadha Labs in India.",
+);
 
 const TOC = [
   { id: "s1", label: "1. Introduction and Acceptance" },

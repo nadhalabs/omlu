@@ -8,8 +8,7 @@ const styles = read("app/pricing/pricing.module.css");
 
 test("pricing route presents the requested title and route metadata", () => {
   assert.match(page, /Choose the plan that’s right/);
-  assert.match(page, /title: "Pricing \| OMLU"/);
-  assert.match(page, /canonical: "https:\/\/omlu\.in\/pricing"/);
+  assert.match(page, /publicPageMetadata\(\s*"\/pricing",\s*"Pricing \| OMLU"/);
 });
 
 test("pricing has the exact four plans and values", () => {
@@ -67,7 +66,15 @@ test("pricing is presentational and makes no unsupported product claims", () => 
   assert.doesNotMatch(page, /multi-branch|payment gateway|checkout|subscription|selectedPlan|savePlan/i);
   assert.doesNotMatch(page, /fetch\(|axios|useState|useRouter/);
   assert.doesNotMatch(page, /localStorage|URLSearchParams|searchParams/);
-  assert.match(page, /<button type="button"/);
+  assert.match(page, /<Link href=\{plan\.ctaHref\} className=\{styles\.cta\}>/);
+});
+
+test("plan actions link to existing registration or demo destinations", () => {
+  for (const [plan, destination] of [
+    ["Lite", "/register"], ["Standard", "/register"], ["Pro", "/#demo"], ["Custom", "/#demo"],
+  ]) {
+    assert.match(page, new RegExp(`name: "${plan}",[^}]*ctaHref: "${destination}"`));
+  }
 });
 
 test("the four-card presentation is responsive and Standard is emphasized", () => {

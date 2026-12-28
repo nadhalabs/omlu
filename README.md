@@ -33,7 +33,7 @@ checkout before enabling this dependency in production.
 OMLU production runs from the main branch.
 
 ## Frontend
-Production frontend: https://omlu.in
+Production frontend: https://www.omlu.in
 
 ## Android
 The Android operations app connects to the production OMLU API.

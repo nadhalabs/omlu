@@ -1,5 +1,7 @@
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
+from threading import Barrier
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,6 +14,7 @@ from app.models.quick_sale import QuickSale, QuickSaleItem, QuickSaleItemSelecte
 from app.models.payment import Payment, RevenueEntry
 from app.models.restaurant import Restaurant
 from app.models.staff_user import StaffUser
+from app.routes import quick_sales
 from app.utils.auth import hash_password
 from tests.auth_helpers import create_session_access_token as create_access_token
 
@@ -81,6 +84,105 @@ def quick_sale_context():
 def auth(ctx, role): return {"Authorization": f"Bearer {ctx[f'{role}_token']}"}
 def payload(ctx, sale_type="takeaway", key=None):
     return {"sale_type": sale_type, "items": [{"menu_item_id": ctx["item_id"], "quantity": 2}], "note": "No onions", "payment_method": "cash" if sale_type == "late_entry" else None, "idempotency_key": key or uuid.uuid4().hex}
+
+
+@pytest.mark.parametrize("same_payload", [True, False])
+def test_overlapping_late_entry_creation_is_atomic(quick_sale_context, monkeypatch, same_payload):
+    enable_gst(quick_sale_context, rate="5.00", mode="exclusive")
+    requests_ready = Barrier(2)
+    original_price = quick_sales._price_quick_sale
+
+    def price_then_wait(*args):
+        result = original_price(*args)
+        requests_ready.wait(timeout=10)
+        return result
+
+    monkeypatch.setattr(quick_sales, "_price_quick_sale", price_then_wait)
+    key = uuid.uuid4().hex
+    first = payload(quick_sale_context, "late_entry", key)
+    second = first if same_payload else {**first, "payment_method": "upi"}
+
+    def create(body):
+        return PhaseOneClient(app).post("/admin/quick-sales", headers=auth(quick_sale_context, "owner"), json=body)
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        responses = list(workers.map(create, [first, second]))
+
+    assert sorted(response.status_code for response in responses) == ([201, 201] if same_payload else [201, 409])
+    created = [response.json() for response in responses if response.status_code == 201]
+    if same_payload:
+        assert created[0] == created[1]
+
+    with SessionLocal() as db:
+        sale = db.query(QuickSale).filter_by(restaurant_id=quick_sale_context["restaurant_id"]).one()
+        payment = db.query(Payment).filter_by(quick_sale_id=sale.id).one()
+        revenue = db.query(RevenueEntry).filter_by(payment_id=payment.id).one()
+        assert sale.invoice_number == created[0]["invoice_number"]
+        assert sale.status == "completed"
+        assert sale.payment_method == payment.method == created[0]["payment_method"]
+        assert sale.total_amount == payment.amount == revenue.amount == Decimal("168.00")
+
+
+def _served_takeaway(context):
+    created = client.post("/admin/quick-sales", headers=auth(context, "owner"), json=payload(context))
+    assert created.status_code == 201
+    token = created.json()["public_token"]
+    for state in ("accepted", "preparing", "ready", "served"):
+        assert update_kitchen_status(context, token, state).status_code == 200
+    return token
+
+
+@pytest.mark.parametrize("same_sale", [True, False])
+def test_overlapping_takeaway_payment_replays_only_its_own_sale(quick_sale_context, same_sale):
+    enable_gst(quick_sale_context, rate="5.00", mode="exclusive")
+    first = _served_takeaway(quick_sale_context)
+    second = first if same_sale else _served_takeaway(quick_sale_context)
+    headers = {**auth(quick_sale_context, "owner"), "Idempotency-Key": uuid.uuid4().hex}
+    requests_ready = Barrier(2)
+
+    def pay(token):
+        requests_ready.wait(timeout=10)
+        return PhaseOneClient(app).post(f"/admin/quick-sales/{token}/payment", headers=headers, json={"method": "cash"})
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        responses = list(workers.map(pay, [first, second]))
+
+    assert sorted(response.status_code for response in responses) == ([200, 200] if same_sale else [200, 409])
+    completed = [response.json() for response in responses if response.status_code == 200]
+    if same_sale:
+        assert completed[0] == completed[1]
+
+    with SessionLocal() as db:
+        sales = db.query(QuickSale).filter_by(restaurant_id=quick_sale_context["restaurant_id"]).all()
+        assert sorted(sale.status for sale in sales) == (["completed"] if same_sale else ["completed", "served"])
+        payment = db.query(Payment).filter_by(restaurant_id=quick_sale_context["restaurant_id"]).one()
+        revenue = db.query(RevenueEntry).filter_by(restaurant_id=quick_sale_context["restaurant_id"]).one()
+        assert payment.quick_sale_id == completed[0]["id"]
+        assert revenue.payment_id == payment.id
+        assert payment.amount == revenue.amount == Decimal("168.00")
+        for sale in sales:
+            if sale.status == "served":
+                assert sale.invoice_number is None
+                assert sale.payment_idempotency_key is None
+
+
+def test_late_entry_using_a_takeaway_payment_key_rolls_back(quick_sale_context):
+    token = _served_takeaway(quick_sale_context)
+    key = uuid.uuid4().hex
+    headers = auth(quick_sale_context, "owner")
+    paid = client.post(
+        f"/admin/quick-sales/{token}/payment",
+        headers={**headers, "Idempotency-Key": key},
+        json={"method": "cash"},
+    )
+    assert paid.status_code == 200
+
+    conflict = client.post("/admin/quick-sales", headers=headers, json=payload(quick_sale_context, "late_entry", key))
+    assert conflict.status_code == 409
+    with SessionLocal() as db:
+        assert db.query(QuickSale).filter_by(restaurant_id=quick_sale_context["restaurant_id"]).count() == 1
+        assert db.query(Payment).filter_by(restaurant_id=quick_sale_context["restaurant_id"]).count() == 1
+        assert db.query(RevenueEntry).filter_by(restaurant_id=quick_sale_context["restaurant_id"]).count() == 1
 
 
 def configured_payload(ctx, sale_type="takeaway", key=None, options=None, quantity=1):

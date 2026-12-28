@@ -1,5 +1,19 @@
-import pytest
+from pathlib import Path
+import shlex
+
 from app.main import sanitize_path_for_logging
+
+
+def test_render_uses_sanitized_application_request_logs():
+    blueprint = Path(__file__).resolve().parents[2] / "render.yaml"
+    start_command = next(
+        line.split(":", 1)[1]
+        for line in blueprint.read_text().splitlines()
+        if line.lstrip().startswith("startCommand:")
+    )
+    args = shlex.split(start_command)
+    assert "--no-access-log" in args
+    assert args[args.index("--log-level") + 1] == "warning"
 
 def test_sanitize_path_public_bills():
     raw = "/public/bills/bill_token_secret_xyz123"

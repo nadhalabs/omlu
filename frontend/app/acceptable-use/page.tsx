@@ -1,11 +1,12 @@
-import { Metadata } from "next";
 import LegalLayout from "@/components/LegalLayout";
 import { legalConfig } from "@/lib/legalConfig";
+import { publicPageMetadata } from "@/lib/publicSeo";
 
-export const metadata: Metadata = {
-  title: "Acceptable Use Policy | OMLU",
-  description: "Acceptable Use Policy defining permitted operational rules and prohibited security and regulatory conduct on OMLU.",
-};
+export const metadata = publicPageMetadata(
+  "/acceptable-use",
+  "Acceptable Use Policy | OMLU",
+  "Acceptable Use Policy defining permitted operational rules and prohibited security and regulatory conduct on OMLU.",
+);
 
 const TOC = [
   { id: "a1", label: "1. Purpose and Scope" },

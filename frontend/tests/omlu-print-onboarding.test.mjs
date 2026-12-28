@@ -18,7 +18,8 @@ test("Printing uses owner-facing OMLU Print states and one setup action", () => 
 test("connection state uses authoritative installation heartbeat and bounded setup polling", () => {
   assert.match(source, /listBridgeInstallations/);
   assert.match(source, /last_seen_at/);
-  assert.match(source, /Date\.now\(\) - lastSeenMs < 90000/);
+  assert.match(source, /setLastHealthCheckAt\(Date\.now\(\)\)/);
+  assert.match(source, /lastHealthCheckAt - lastSeenMs < 90000/);
   assert.match(source, /setTimeout\(\(\) => setSetupStartedAt\(null\), 120000\)/);
   assert.match(source, /Last connected:/);
 });

@@ -227,6 +227,8 @@ def test_in_memory_broker_scopes_channels_and_unsubscribes():
 class FakeRedisServer:
     def __init__(self):
         self.subscribers = {}
+        self.subscriptions_to_fail = 0
+        self.pubsubs = []
 
     def client(self):
         return FakeRedisClient(self)
@@ -253,11 +255,15 @@ class FakeRedisClient:
 class FakeRedisPubSub:
     def __init__(self, server):
         self.server = server
+        server.pubsubs.append(self)
         self.channels = set()
         self.queue = asyncio.Queue()
         self.closed = False
 
     async def subscribe(self, *channels):
+        if self.server.subscriptions_to_fail:
+            self.server.subscriptions_to_fail -= 1
+            raise ConnectionError("Redis unavailable")
         for channel in channels:
             self.channels.add(channel)
             self.server.subscribers.setdefault(channel, set()).add(self)
@@ -273,7 +279,10 @@ class FakeRedisPubSub:
 
     async def listen(self):
         while not self.closed:
-            yield await self.queue.get()
+            message = await self.queue.get()
+            if isinstance(message, ConnectionError):
+                raise message
+            yield message
 
 
 def test_redis_broker_exchanges_events_between_instances():
@@ -298,6 +307,46 @@ def test_redis_broker_exchanges_events_between_instances():
         assert received.state == {"status": "open"}
 
         await broker_b.unsubscribe(subscriber_id)
+
+    asyncio.run(run())
+
+
+def test_redis_broker_recovers_after_a_failed_resubscription():
+    async def run():
+        server = FakeRedisServer()
+        broker = RedisRealtimeBroker("redis://fixture.invalid", client_factory=server.client)
+        channel = "session:redis-reconnect-test"
+        subscriber_id, queue = await broker.subscribe({channel})
+        try:
+            server.subscriptions_to_fail = 1
+            await server.pubsubs[0].queue.put(ConnectionError("Redis disconnected"))
+
+            async def wait_for_resubscription():
+                while len(server.pubsubs) < 3 or not server.subscribers[channel]:
+                    await asyncio.sleep(0.01)
+
+            await asyncio.wait_for(wait_for_resubscription(), timeout=5)
+            assert len(server.pubsubs) == 3
+            assert server.pubsubs[0].closed
+            assert server.pubsubs[1].closed
+            assert broker._subscribers[subscriber_id]["pubsub"] is server.pubsubs[2]
+
+            sent = [
+                RealtimeEvent(
+                    type=realtime.EVENT_SESSION_UPDATED,
+                    restaurant_id=1,
+                    channels=(channel,),
+                    resource_id=f"session-{index}",
+                    state={"status": "open"},
+                )
+                for index in range(2)
+            ]
+            for event in sent:
+                await broker._publish(event)
+            received = [await asyncio.wait_for(queue.get(), timeout=1) for _ in sent]
+            assert [event.event_id for event in received] == [event.event_id for event in sent]
+        finally:
+            await broker.shutdown()
 
     asyncio.run(run())
 

@@ -39,10 +39,8 @@ test("FAQ includes accurate company attribution and registration path", () => {
   assert.match(page, /href="\/register"/);
 });
 
-test("FAQ metadata and canonical URL are explicit", () => {
-  assert.match(page, /title: "FAQ \| OMLU"/);
-  assert.match(page, /canonical: "https:\/\/omlu\.in\/faq"/);
-  assert.match(page, /openGraph/);
+test("FAQ registers its route and title with public page metadata", () => {
+  assert.match(page, /publicPageMetadata\(\s*"\/faq",\s*"FAQ \| OMLU"/);
 });
 
 test("FAQ JSON-LD is generated from the same visible FAQ collection", () => {
@@ -59,7 +57,8 @@ test("FAQ is public and does not expose operational routes", () => {
 });
 
 test("public homepage and login footer link to FAQ", () => {
-  assert.match(home, /href="\/faq"/);
+  assert.match(home, /<PublicFooter\s*\/>/);
+  assert.match(read("components/PublicFooter.tsx"), /href="\/faq"/);
   assert.match(login, /href="\/faq"/);
 });
 
@@ -71,10 +70,11 @@ test("FAQ disclosures and responsive shell preserve accessibility", () => {
   assert.match(page, /focus-visible:outline/);
 });
 
-test("llms.txt lists only the official public homepage and FAQ", () => {
-  assert.match(llms, /\[OMLU\]\(https:\/\/omlu\.in\/\)/);
-  assert.match(llms, /\[FAQ\]\(https:\/\/omlu\.in\/faq\)/);
-  assert.doesNotMatch(llms, /https:\/\/omlu\.in\/(admin|staff|kitchen|session|order|bill)/);
+test("llms.txt links to the canonical public homepage, Product, and FAQ", () => {
+  assert.match(llms, /\[OMLU\]\(https:\/\/www\.omlu\.in\/\)/);
+  assert.match(llms, /\[Product\]\(https:\/\/www\.omlu\.in\/product\)/);
+  assert.match(llms, /\[FAQ\]\(https:\/\/www\.omlu\.in\/faq\)/);
+  assert.doesNotMatch(llms, /https:\/\/www\.omlu\.in\/(admin|staff|kitchen|session|order|bill)/);
 });
 
 test("completed 404 page remains unchanged by FAQ integration", () => {

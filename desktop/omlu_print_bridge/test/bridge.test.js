@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { PrintBridgeServer } = require('../dist/server');
+const { PrintJobCoordinator } = require('../dist/coordinator');
 const { verifySignedToken, sanitizeErrorMessage, setPublicKeyPem } = require('../dist/security');
 const { getBleCapability } = require('../dist/capabilities/ble_capability');
 const { defaultConfig, isPersistedPairingComplete } = require('../dist/config');
@@ -92,6 +93,137 @@ test('Persisted pairing health requires the complete security configuration', ()
   assert.equal(isPersistedPairingComplete({ ...defaultConfig,
     installationId: 'inst-1', kitchenPrinterEnabled: true, kitchenPrinterHost: '192.168.1.20',
   }), false);
+});
+
+test('queued kitchen tickets use the configured profile transport and keep the legacy TCP fallback', async (t) => {
+  const kitchenProfile = {
+    id: 'kitchen-1', name: 'Kitchen Printer', purpose: 'kitchen', paperWidth: '80',
+    enabled: true, is_default: true,
+  };
+  const cases = [
+    {
+      name: 'Windows spooler profile',
+      profiles: [{ ...kitchenProfile, transport: 'windows_raw_spooler', queueName: 'Kitchen Queue' }],
+      expected: { transportName: 'windows_raw_spooler', queueName: 'Kitchen Queue' },
+    },
+    {
+      name: 'TCP profile takes precedence over legacy host and port',
+      profiles: [{ ...kitchenProfile, transport: 'tcp_lan', host: '192.168.1.21', port: 9200 }],
+      expected: { transportName: 'tcp_lan', host: '192.168.1.21', port: 9200, connectTimeoutMs: 5000, writeTimeoutMs: 5000 },
+    },
+    {
+      name: 'legacy TCP without a kitchen profile',
+      profiles: [{ ...kitchenProfile, id: 'billing-1', purpose: 'billing' }],
+      expected: { transportName: 'tcp_lan', host: '192.168.1.20', port: 9100, connectTimeoutMs: 5000, writeTimeoutMs: 5000 },
+    },
+  ];
+
+  for (const { name, profiles, expected } of cases) {
+    await t.test(name, async (scenario) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omlu-kitchen-routing-'));
+      scenario.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+      const configPath = path.join(dir, 'config.json');
+      fs.writeFileSync(configPath, JSON.stringify({
+        installationId: 'test-installation', tenantId: 'test-tenant', credentialSecret: 'test-credential',
+        backendUrl: 'https://backend.invalid', printers: profiles,
+        kitchenPrinterEnabled: true, kitchenPrinterHost: '192.168.1.20', kitchenPrinterPort: 9100,
+        connectTimeoutMs: 9000, writeTimeoutMs: 8000,
+      }));
+
+      const bridge = new PrintBridgeServer(configPath);
+      const request = scenario.mock.method(bridge.kitchenConsumer, 'request', async (url) => {
+        if (url.endsWith('/claim')) {
+          return Response.json({ job: { id: 7, retry_count: 0, payload: { order_number: 'TEST-7' } } });
+        }
+        return Response.json({});
+      });
+      const execute = scenario.mock.method(bridge.coordinator, 'executePrintJob', async () => ({ state: 'completed' }));
+
+      await bridge.kitchenConsumer.tick();
+
+      assert.equal(execute.mock.callCount(), 1);
+      const [job, , transport] = execute.mock.calls[0].arguments;
+      assert.equal(job.job_id, 'kitchen_7');
+      for (const [property, value] of Object.entries(expected)) {
+        assert.equal(transport[property], value);
+      }
+      assert.equal(request.mock.callCount(), 3);
+      const [resultUrl, resultOptions] = request.mock.calls[2].arguments;
+      assert.match(resultUrl, /\/jobs\/7\/result$/);
+      assert.deepEqual(JSON.parse(resultOptions.body), { status: 'printed', failure_message: null });
+    });
+  }
+});
+
+test('withdrawing the default kitchen profile clears its mirrored legacy route', async (t) => {
+  const cases = [
+    ['disable', 'PUT', { enabled: false }],
+    ['clear default', 'PUT', { is_default: false }],
+    ['delete', 'DELETE', {}],
+  ];
+  for (const [name, method, body] of cases) {
+    await t.test(name, async (scenario) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omlu-withdraw-kitchen-profile-'));
+      scenario.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+      const configPath = path.join(dir, 'config.json');
+      fs.writeFileSync(configPath, JSON.stringify({
+        installationId: 'test-installation', tenantId: 'test-tenant', credentialSecret: 'test-credential',
+        backendUrl: 'https://backend.invalid',
+        printers: [{
+          id: 'profile-1', name: 'Kitchen Printer', purpose: 'kitchen', transport: 'tcp_lan',
+          host: '192.168.1.20', port: 9100, is_default: true, enabled: true,
+        }],
+        kitchenPrinterEnabled: true, kitchenPrinterHost: '192.168.1.20', kitchenPrinterPort: 9100,
+      }));
+
+      const bridge = new PrintBridgeServer(configPath);
+      scenario.mock.method(bridge, 'authorizeLocalAction', () => ({ valid: true }));
+      scenario.mock.method(bridge, 'readJson', async () => body);
+      const respond = scenario.mock.method(bridge, 'json', () => {});
+      await bridge.handleRequest({ headers: {}, method, url: '/v1/printer-profiles/profile-1' }, { setHeader() {} });
+      assert.equal(respond.mock.calls[0].arguments[1], 200);
+
+      const restartedBridge = new PrintBridgeServer(configPath);
+      const request = scenario.mock.method(restartedBridge.kitchenConsumer, 'request', async () => Response.json({}));
+      await restartedBridge.kitchenConsumer.tick();
+      assert.equal(request.mock.callCount(), 1);
+      const [heartbeatUrl, heartbeatOptions] = request.mock.calls[0].arguments;
+      assert.match(heartbeatUrl, /\/heartbeat$/);
+      assert.equal(JSON.parse(heartbeatOptions.body).kitchen_printer_configured, false);
+    });
+  }
+});
+
+test('concurrent duplicate print jobs reuse a successful write and can retry a failed write', async (t) => {
+  for (const firstWriteFails of [false, true]) {
+    await t.test(firstWriteFails ? 'failed write permits retry' : 'successful write returns the same job result', async () => {
+      const coordinator = new PrintJobCoordinator();
+      let writes = 0;
+      const transport = {
+        async connect() {},
+        async write() {
+          writes += 1;
+          if (firstWriteFails && writes === 1) throw new Error('printer disconnected');
+        },
+        async flush() {},
+        async disconnect() {},
+      };
+      const job = {
+        schema_version: '1.0', job_id: 'kitchen-fixture', installation_id: 'test-installation',
+        tenant_id: 'test-tenant', receipt_type: 'kitchen', copy_count: 1,
+        kitchen_data: { document_type: 'initial_kot', service_type: 'dine_in', order_number: 'TEST-7', items: [] },
+      };
+      const [first, retry] = await Promise.all([
+        coordinator.executePrintJob(job, defaultConfig, transport),
+        coordinator.executePrintJob(job, defaultConfig, transport),
+      ]);
+
+      assert.equal(first.state, firstWriteFails ? 'failed' : 'completed');
+      assert.equal(retry.state, 'completed');
+      assert.equal(writes, firstWriteFails ? 2 : 1);
+      if (!firstWriteFails) assert.equal(first, retry);
+    });
+  }
 });
 
 test('discovery classification is bounded and uses OS evidence', () => {

@@ -133,6 +133,7 @@ export default function RegisterPage() {
               OMLU
             </Link>
             <h1 className="mt-3 text-3xl font-black tracking-tight">Create Restaurant</h1>
+            <p className="mt-2 text-sm text-[var(--omlu-text-secondary)]">Enter your restaurant and owner details, then continue to guided setup.</p>
           </div>
           <div className="flex items-center gap-3"><LandingThemeToggle /><Link href="/login" className="text-sm font-bold text-[var(--omlu-text-primary)] underline underline-offset-4">Back to Login</Link></div>
         </div>

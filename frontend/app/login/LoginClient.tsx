@@ -113,7 +113,8 @@ export default function LoginClient() {
           <Link href="/" className="text-sm font-black uppercase tracking-widest text-orange-700">
             OMLU
           </Link>
-          <h1 className="mt-3 text-2xl font-black tracking-tight">Restaurant Login</h1>
+          <h1 className="mt-3 text-2xl font-black tracking-tight">Sign In</h1>
+          <p className="mt-2 text-sm text-[var(--omlu-text-secondary)]">Access your restaurant’s OMLU workspace.</p>
         </div>
 
         {error && <AuthErrorAlert error={error} loading={loading} onRetry={() => void submitLogin()} />}

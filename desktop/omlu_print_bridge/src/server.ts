@@ -15,6 +15,7 @@ import { discoverSystemPrinters, isSafePrivatePrinterHost, isSafePrinterQueueNam
 
 const PORT = 24242;
 const HOST = '0.0.0.0';
+const clearedLegacyKitchen = { kitchenPrinterEnabled: false, kitchenPrinterName: '', kitchenPrinterHost: '' };
 
 export class PrintBridgeServer {
   private server: http.Server;
@@ -31,7 +32,10 @@ export class PrintBridgeServer {
     const config = this.configManager.getConfig();
     if (config.backendPublicKeyPem) setPublicKeyPem(config.backendPublicKeyPem);
     this.coordinator = new PrintJobCoordinator();
-    this.kitchenConsumer = new KitchenPrintConsumer(this.configManager, this.coordinator);
+    this.kitchenConsumer = new KitchenPrintConsumer(
+      this.configManager, this.coordinator,
+      (profile, config) => this.getTransportForProfile(profile, config),
+    );
     this.server = http.createServer((req, res) => this.handleRequest(req, res));
   }
 
@@ -422,8 +426,12 @@ export class PrintBridgeServer {
           return p;
         });
 
-        this.configManager.saveConfig({ printers: updatedProfiles });
         const updatedProfile = updatedProfiles.find((p) => p.id === id);
+        const withdrawnKitchenDefault = target.purpose === 'kitchen' && target.is_default
+          && (!updatedProfile?.enabled || !updatedProfile.is_default || updatedProfile.purpose !== 'kitchen');
+        this.configManager.saveConfig(withdrawnKitchenDefault
+          ? { printers: updatedProfiles, ...clearedLegacyKitchen }
+          : { printers: updatedProfiles });
         return this.json(res, 200, { status: 'success', profile: updatedProfile });
       }
 
@@ -433,9 +441,14 @@ export class PrintBridgeServer {
         const id = path.replace('/v1/printer-profiles/', '').trim();
         const config = this.configManager.getConfig();
         const currentProfiles = config.printers || [];
+        const deletingKitchenDefault = currentProfiles.some((profile) => (
+          profile.id === id && profile.purpose === 'kitchen' && profile.is_default
+        ));
         const updatedProfiles = currentProfiles.filter((p) => p.id !== id);
 
-        this.configManager.saveConfig({ printers: updatedProfiles });
+        this.configManager.saveConfig(deletingKitchenDefault
+          ? { printers: updatedProfiles, ...clearedLegacyKitchen }
+          : { printers: updatedProfiles });
         return this.json(res, 200, { status: 'deleted', id });
       }
 

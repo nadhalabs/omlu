@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import LegalLayout from "@/components/LegalLayout";
 import { legalConfig } from "@/lib/legalConfig";
+import { publicPageMetadata } from "@/lib/publicSeo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | OMLU",
-  description: "Learn how Nadha Labs collects, uses, protects, and manages information when restaurants, staff, and guests use OMLU.",
-};
+export const metadata = publicPageMetadata(
+  "/privacy",
+  "Privacy Policy | OMLU",
+  "Learn how Nadha Labs collects, uses, protects, and manages information when restaurants, staff, and guests use OMLU.",
+);
 
 const TOC = [
   "Who Operates OMLU", "Scope of This Policy", "Our Role and the Restaurant's Role", "Information We Process", "Information You Provide", "Information Collected Automatically", "Dining and QR Ordering Information", "How We Use Information", "Legal Grounds for Processing", "Service and Security Communications", "Service Providers and Data Sharing", "International Processing", "Data Retention", "Your Privacy Rights", "Account Closure and Deletion", "Legal Disclosures", "Security", "Personal Data Breaches", "Children's Privacy", "Cookies and Local Storage", "Grievance and Privacy Contact", "Changes to This Policy",

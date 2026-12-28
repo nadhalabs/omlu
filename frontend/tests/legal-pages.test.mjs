@@ -46,9 +46,9 @@ test("registration consent checkbox in register/page.tsx contains accessible lin
   assert.match(register, /I confirm that I’m authorized to create this restaurant account/);
 });
 
-test("login footer in LoginClient.tsx and landing page in page.tsx contain legal links", () => {
+test("login and shared public footers contain legal links", () => {
   const login = read("app/login/LoginClient.tsx");
-  const landing = read("app/page.tsx");
+  const landing = read("components/PublicFooter.tsx");
   const adminSettings = read("app/admin/settings/AdminSettingsClient.tsx");
 
   for (const path of ["/terms", "/privacy", "/refunds", "/acceptable-use", "/service-policy"]) {

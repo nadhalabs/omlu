@@ -58,21 +58,19 @@ export class PrintJobCoordinator {
       return record;
     }
 
-    // 2. Duplicate Job Check
-    if (this.completedJobs.has(job.job_id)) {
-      const existing = this.completedJobs.get(job.job_id)!;
-      if (existing.state === 'completed') {
-        return existing;
-      }
-    }
-
-    // 3. Queue & Single-flight Mutex Lock
+    // Recheck completion inside the lock so a queued retry sees the prior result.
     let releaseLock: () => void = () => {};
     const nextLock = new Promise<void>((resolve) => { releaseLock = resolve; });
     const currentLock = this.lock;
     this.lock = nextLock;
 
     await currentLock;
+
+    const existing = this.completedJobs.get(job.job_id);
+    if (existing?.state === 'completed') {
+      releaseLock();
+      return existing;
+    }
 
     this.activeJobId = job.job_id;
     const record: JobRecord = {

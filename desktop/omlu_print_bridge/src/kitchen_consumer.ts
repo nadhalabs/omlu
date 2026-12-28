@@ -1,13 +1,18 @@
-import { ConfigManager, PrinterConfig } from './config';
+import { ConfigManager, PrinterConfig, PrinterProfile } from './config';
 import { PrintJobCoordinator } from './coordinator';
 import { TcpPrinterTransport } from './transports/tcp_transport';
+import { PrinterTransport } from './transports/transport';
 import { KitchenTicketPayload, PrintJobPayload } from './contract';
 
 export class KitchenPrintConsumer {
   private timer: NodeJS.Timeout | null = null;
   private busy = false;
 
-  constructor(private configManager: ConfigManager, private coordinator: PrintJobCoordinator) {}
+  constructor(
+    private configManager: ConfigManager,
+    private coordinator: PrintJobCoordinator,
+    private getProfileTransport: (profile: PrinterProfile, config: PrinterConfig) => PrinterTransport,
+  ) {}
 
   public start(): void {
     if (this.timer) return;
@@ -63,11 +68,15 @@ export class KitchenPrintConsumer {
       if (!claimResponse.ok) return;
       const claimed = await claimResponse.json() as { job: null | { id: number; retry_count: number; payload: KitchenTicketPayload } };
       if (!claimed.job) return;
-      const transport = new TcpPrinterTransport(
-        config.kitchenPrinterHost, config.kitchenPrinterPort,
-        Math.min(config.connectTimeoutMs, 5000), Math.min(config.writeTimeoutMs, 5000),
-        config.chunkSize, config.interChunkDelayMs,
-      );
+      const connectTimeoutMs = Math.min(config.connectTimeoutMs, 5000);
+      const writeTimeoutMs = Math.min(config.writeTimeoutMs, 5000);
+      const transport = kitchenProfile
+        ? this.getProfileTransport(kitchenProfile, { ...config, connectTimeoutMs, writeTimeoutMs })
+        : new TcpPrinterTransport(
+            config.kitchenPrinterHost, config.kitchenPrinterPort,
+            connectTimeoutMs, writeTimeoutMs,
+            config.chunkSize, config.interChunkDelayMs,
+          );
       const printJob: PrintJobPayload = {
         schema_version: '1.0', job_id: `kitchen_${claimed.job.id}`,
         idempotency_key: `kitchen_job:${claimed.job.id}`, installation_id: config.installationId,

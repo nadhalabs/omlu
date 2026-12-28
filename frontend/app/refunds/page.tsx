@@ -1,11 +1,12 @@
-import { Metadata } from "next";
 import LegalLayout from "@/components/LegalLayout";
 import { legalConfig } from "@/lib/legalConfig";
+import { publicPageMetadata } from "@/lib/publicSeo";
 
-export const metadata: Metadata = {
-  title: "Refund & Cancellation Policy | OMLU",
-  description: "Commercial refund and subscription cancellation policy for OMLU restaurant software provided by Nadha Labs.",
-};
+export const metadata = publicPageMetadata(
+  "/refunds",
+  "Refund & Cancellation Policy | OMLU",
+  "Commercial refund and subscription cancellation policy for OMLU restaurant software provided by Nadha Labs.",
+);
 
 const TOC = [
   { id: "r1", label: "1. Overview" },

@@ -13,8 +13,8 @@ test("landing header is minimal, sticky, and routes correctly", () => {
   assert.match(page, /<LandingHeader/);
   assert.match(header, /sticky top-0/);
   assert.match(header, /backdrop-blur-md/);
-  for (const label of ["Product", "Pricing", "Login", "Get Started"]) assert.match(header, new RegExp(`>${label}<`));
-  assert.match(page, /productHref="#product"/);
+  for (const label of ["Product", "Pricing", "Sign In", "Get Started"]) assert.match(header, new RegExp(`>${label}<`));
+  assert.match(header, /href="\/product"/);
   assert.match(header, /href="\/pricing"/);
   assert.match(header, /href="\/login"/);
   assert.match(header, /href="\/register"/);
@@ -22,8 +22,8 @@ test("landing header is minimal, sticky, and routes correctly", () => {
   assert.match(header, /min-h-12/);
 });
 
-test("public headers expose Book a Free Trial and the landing page captures enquiries", () => {
-  assert.match(header, /href="\/#demo"[^>]*>Book a Free Trial</);
+test("public headers link to the demo request form", () => {
+  assert.match(header, /href="\/#demo"[^>]*>Book a Demo</);
   assert.match(page, /<LandingDemoForm/);
   assert.match(demoForm, /id="demo"/);
   assert.match(demoForm, /fetch\("\/api\/sales-leads"/);
