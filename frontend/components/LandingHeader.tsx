@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { OmluBrandMark } from "@/components/OmluBrandMark";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 
 export function LandingHeader({ themeToggle, isProductPage = false }: { themeToggle: ReactNode; isProductPage?: boolean }) {
@@ -28,7 +29,8 @@ export function LandingHeader({ themeToggle, isProductPage = false }: { themeTog
   return (
     <header className="sticky top-0 z-50 border-b border-[color-mix(in_srgb,var(--omlu-border)_55%,transparent)] bg-[color-mix(in_srgb,var(--omlu-page-background)_88%,transparent)] backdrop-blur-md">
       <div className="mx-auto flex h-17 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
-        <Link href="/" aria-label="OMLU home" className="inline-flex min-h-11 items-center text-base font-black tracking-[-0.04em] text-[var(--omlu-text-primary)] transition-colors hover:text-orange-500">
+        <Link href="/" aria-label="OMLU home" className="inline-flex min-h-11 shrink-0 items-center gap-1 text-base font-black tracking-[-0.04em] text-[var(--omlu-text-primary)] transition-colors hover:text-orange-500">
+          <OmluBrandMark />
           OMLU
         </Link>
 

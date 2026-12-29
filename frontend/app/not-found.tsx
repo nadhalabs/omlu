@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { OmluBrandMark } from "@/components/OmluBrandMark";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PublicThemeControl } from "@/components/PublicThemeControl";
@@ -111,9 +112,9 @@ export default function NotFound() {
           <Link
             href="/"
             aria-label="OMLU Home"
-            className="text-xl font-black tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--omlu-focus-ring)]"
+            className="inline-flex shrink-0 items-center gap-1 text-xl font-black tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--omlu-focus-ring)]"
           >
-            <span className="text-orange-600" aria-hidden="true">●</span> OMLU
+            <OmluBrandMark /> OMLU
           </Link>
           <PublicThemeControl />
         </div>

@@ -13,6 +13,7 @@ export const publicPaths = [
   "/refunds",
   "/acceptable-use",
   "/service-policy",
+  "/media",
 ] as const;
 
 export function publicPageMetadata(

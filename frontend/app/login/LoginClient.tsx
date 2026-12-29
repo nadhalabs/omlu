@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { OmluBrandMark } from "@/components/OmluBrandMark";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FormToast } from "@/components/FormToast";
@@ -110,8 +111,8 @@ export default function LoginClient() {
       <main className="w-full rounded-lg border border-[var(--omlu-border-strong)] bg-[var(--omlu-primary-surface)] p-8 shadow-sm lg:flex-1">
         <div className="mb-2 flex justify-end"><LandingThemeToggle /></div>
         <div className="mb-8">
-          <Link href="/" className="text-sm font-black uppercase tracking-widest text-orange-700">
-            OMLU
+          <Link href="/" className="inline-flex items-center gap-1 text-sm font-black uppercase tracking-widest text-orange-700">
+            <OmluBrandMark /> OMLU
           </Link>
           <h1 className="mt-3 text-2xl font-black tracking-tight">Sign In</h1>
           <p className="mt-2 text-sm text-[var(--omlu-text-secondary)]">Access your restaurant’s OMLU workspace.</p>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OmluBrandMark } from "@/components/OmluBrandMark";
 import { publicPageMetadata } from "@/lib/publicSeo";
 import { LandingThemeToggle } from "@/components/LandingThemeToggle";
 import { FAQ_ITEMS } from "./faqContent";
@@ -33,9 +34,9 @@ export default function FaqPage() {
       />
 
       <header className="border-b border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] px-4 py-3 sm:px-8">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
-          <Link href="/" className="text-lg font-black tracking-tight" aria-label="OMLU Home">
-            <span className="text-orange-600" aria-hidden="true">●</span> OMLU
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 sm:gap-4">
+          <Link href="/" className="inline-flex shrink-0 items-center gap-1 text-lg font-black tracking-tight" aria-label="OMLU Home">
+            <OmluBrandMark /> OMLU
           </Link>
           <nav aria-label="Public navigation" className="flex items-center gap-2 sm:gap-4">
             <Link href="/login" className="hidden text-sm font-bold text-[var(--omlu-text-secondary)] hover:text-[var(--omlu-text-primary)] sm:inline-flex">

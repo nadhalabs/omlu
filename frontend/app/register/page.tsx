@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { OmluBrandMark } from "@/components/OmluBrandMark";
 import React, { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FormToast } from "@/components/FormToast";
@@ -129,8 +130,8 @@ export default function RegisterPage() {
       <main className="mx-auto w-full max-w-4xl">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Link href="/" className="text-sm font-black uppercase tracking-widest text-orange-700">
-              OMLU
+            <Link href="/" className="inline-flex items-center gap-1 text-sm font-black uppercase tracking-widest text-orange-700">
+              <OmluBrandMark /> OMLU
             </Link>
             <h1 className="mt-3 text-3xl font-black tracking-tight">Create Restaurant</h1>
             <p className="mt-2 text-sm text-[var(--omlu-text-secondary)]">Enter your restaurant and owner details, then continue to guided setup.</p>

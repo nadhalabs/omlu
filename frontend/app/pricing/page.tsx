@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OmluBrandMark } from "@/components/OmluBrandMark";
 import { LandingThemeToggle } from "@/components/LandingThemeToggle";
 import { publicPageMetadata } from "@/lib/publicSeo";
 import styles from "./pricing.module.css";
@@ -105,7 +106,7 @@ export default function PricingPage() {
       <div className={styles.glowTwo} aria-hidden="true" />
       <div className={styles.surface}>
         <header className={styles.header}>
-          <Link href="/" className={styles.wordmark} aria-label="OMLU Home">OMLU</Link>
+          <Link href="/" className={styles.wordmark} aria-label="OMLU Home"><OmluBrandMark />OMLU</Link>
           <nav className={styles.nav} aria-label="Public navigation">
             <Link href="/">Home</Link>
             <Link href="/product">Product</Link>

@@ -5,6 +5,7 @@ import { LandingHeader } from "@/components/LandingHeader";
 import { LandingThemeToggle } from "@/components/LandingThemeToggle";
 import { LandingDemoForm } from "@/components/LandingDemoForm";
 import { PublicFooter } from "@/components/PublicFooter";
+import { mediaAssetUrl, omluLogo } from "@/lib/publicMedia";
 import { legalConfig } from "@/lib/legalConfig";
 import { publicPageMetadata, publicSiteOrigin } from "@/lib/publicSeo";
 
@@ -30,6 +31,7 @@ const structuredData = {
       "@id": publisherId,
       name: legalConfig.legalEntityName,
       url: homeUrl,
+      logo: mediaAssetUrl(omluLogo),
     },
   ],
 };

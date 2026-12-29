@@ -85,8 +85,8 @@ test("the four-card presentation is responsive and Standard is emphasized", () =
   assert.match(styles, /border: 2px solid #f86831/);
 });
 
-test("pricing uses a text-only OMLU wordmark and no decorative plan icons", () => {
-  assert.match(page, /className=\{styles\.wordmark\}[^>]*>OMLU<\/Link>/);
+test("pricing uses the official OMLU brand mark and no decorative plan icons", () => {
+  assert.match(page, /className=\{styles\.wordmark\}[^>]*><OmluBrandMark \/>OMLU<\/Link>/);
   assert.doesNotMatch(page, /PlanIcon|iconTile|planIcon|<svg/);
 });
 
