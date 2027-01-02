@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { FormToast } from "@/components/FormToast";
 import { PasswordInput } from "@/components/PasswordInput";
 import { LandingThemeToggle } from "@/components/LandingThemeToggle";
+import { PublicFooter } from "@/components/PublicFooter";
 import { AuthErrorAlert } from "@/components/AuthErrorAlert";
 import { AuthErrorPresentation, presentAuthError } from "@/lib/authError";
 import { ApiError, registerRestaurant, staffLogin } from "@/lib/api";
@@ -125,27 +126,27 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--omlu-muted-surface)] px-4 py-10 text-[var(--omlu-text-primary)]">
+    <div className="flex min-h-screen flex-col bg-[var(--omlu-page-background)] font-sans text-[var(--omlu-text-primary)]">
       <FormToast message={toast} onDismiss={() => setToast(null)} />
-      <main className="mx-auto w-full max-w-4xl">
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-9 sm:py-12">
+        <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
           <div>
-            <Link href="/" className="inline-flex items-center gap-1 text-sm font-black uppercase tracking-widest text-orange-700">
-              <OmluBrandMark /> OMLU
+            <Link href="/" className="omlu-landing-text-link inline-flex min-h-11 items-center gap-1.5 text-sm font-extrabold tracking-tight">
+              <OmluBrandMark className="size-7" /> OMLU
             </Link>
-            <h1 className="mt-3 text-3xl font-black tracking-tight">Create Restaurant</h1>
-            <p className="mt-2 text-sm text-[var(--omlu-text-secondary)]">Enter your restaurant and owner details, then continue to guided setup.</p>
+            <h1 className="omlu-public-title mt-2">Create Restaurant</h1>
+            <p className="omlu-public-copy mt-3 text-pretty">Enter your restaurant and owner details, then continue to guided setup.</p>
           </div>
-          <div className="flex items-center gap-3"><LandingThemeToggle /><Link href="/login" className="text-sm font-bold text-[var(--omlu-text-primary)] underline underline-offset-4">Back to Login</Link></div>
+          <div className="flex shrink-0 items-center gap-2"><Link href="/login" className="omlu-landing-button omlu-landing-button-secondary">Back to Login</Link><LandingThemeToggle /></div>
         </div>
 
         {error && <AuthErrorAlert error={error} loading={loading} onRetry={() => void submitRegistration()} />}
 
-        <form onSubmit={handleSubmit} className="rounded-lg border border-[var(--omlu-border-strong)] bg-[var(--omlu-primary-surface)] p-6 shadow-sm">
-          <div className="grid gap-8 lg:grid-cols-2">
+        <form onSubmit={handleSubmit} className="omlu-public-auth rounded-2xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] p-5 sm:p-8">
+          <div className="grid gap-7 md:grid-cols-2 md:gap-8">
             <section>
-              <h2 className="text-lg font-black">Restaurant</h2>
-              <div className="mt-5 grid gap-4">
+              <h2 className="text-xl font-semibold tracking-tight">Restaurant</h2>
+              <div className="mt-4 grid gap-4">
                 <TextField name="restaurant_name" label="Restaurant name" value={form.restaurant_name} error={fieldErrors.restaurant_name} disabled={loading} onChange={(value) => setField("restaurant_name", value)} autoComplete="organization" />
                 <TextField name="restaurant_slug" label="Restaurant username" value={form.restaurant_slug} error={fieldErrors.restaurant_slug} disabled={loading} onChange={(value) => setField("restaurant_slug", value.toLowerCase())} placeholder="nadha-cafe" helperText="Used to sign in to your restaurant and may appear in QR links." autoComplete="organization" />
                 <TextField name="contact_email" label="Contact email" type="email" value={form.contact_email} error={fieldErrors.contact_email} disabled={loading} onChange={(value) => setField("contact_email", value)} autoComplete="email" />
@@ -156,8 +157,8 @@ export default function RegisterPage() {
             </section>
 
             <section>
-              <h2 className="text-lg font-black">Owner</h2>
-              <div className="mt-5 grid gap-4">
+              <h2 className="text-xl font-semibold tracking-tight">Owner</h2>
+              <div className="mt-4 grid gap-4">
                 <TextField name="owner_full_name" label="Owner full name" value={form.owner_full_name} error={fieldErrors.owner_full_name} disabled={loading} onChange={(value) => setField("owner_full_name", value)} autoComplete="name" />
                 <TextField name="owner_username" label="Owner username" value={form.owner_username} error={fieldErrors.owner_username} disabled={loading} onChange={(value) => setField("owner_username", value.toLowerCase())} placeholder="anjali" helperText="This username only needs to be unique within your restaurant." autoComplete="username" />
                 <TextField name="owner_email" label="Owner email" type="email" value={form.owner_email} error={fieldErrors.owner_email} disabled={loading} onChange={(value) => setField("owner_email", value)} autoComplete="email" />
@@ -167,7 +168,7 @@ export default function RegisterPage() {
             </section>
           </div>
 
-          <label className="mt-6 flex items-start gap-3 text-sm font-semibold text-[var(--omlu-text-primary)]">
+          <label className="mt-6 flex items-start gap-3 text-sm leading-6 text-[var(--omlu-text-primary)]">
             <input
               name="accept_terms"
               type="checkbox"
@@ -179,32 +180,33 @@ export default function RegisterPage() {
             />
             <span>
               I confirm that I’m authorized to create this restaurant account and agree to OMLU’s{" "}
-              <Link href="/terms" target="_blank" onClick={(event) => event.stopPropagation()} className="font-bold text-[var(--omlu-accent-dark)] underline underline-offset-2 hover:text-[var(--omlu-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--omlu-focus-ring)]">
+              <Link href="/terms" target="_blank" onClick={(event) => event.stopPropagation()} className="font-semibold text-[var(--omlu-accent-text)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--omlu-accent-text)]">
                 Terms of Service
               </Link>{" "}
               and{" "}
-              <Link href="/privacy" target="_blank" onClick={(event) => event.stopPropagation()} className="font-bold text-[var(--omlu-accent-dark)] underline underline-offset-2 hover:text-[var(--omlu-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--omlu-focus-ring)]">
+              <Link href="/privacy" target="_blank" onClick={(event) => event.stopPropagation()} className="font-semibold text-[var(--omlu-accent-text)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--omlu-accent-text)]">
                 Privacy Policy
               </Link>.
               {fieldErrors.accept_terms && <span className="mt-1 block text-xs font-semibold text-[var(--omlu-destructive-text)]">{fieldErrors.accept_terms}</span>}
             </span>
           </label>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
             <button
               type="submit"
               disabled={loading}
               aria-busy={loading}
-              className="h-12 rounded-lg border border-transparent bg-[var(--omlu-primary-action)] px-6 text-sm font-black text-[var(--omlu-primary-action-text)] shadow-sm transition-[background-color,box-shadow,filter,transform] duration-150 enabled:cursor-pointer enabled:hover:brightness-90 enabled:hover:shadow-md enabled:active:translate-y-px enabled:active:brightness-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--omlu-focus-ring)] disabled:cursor-not-allowed disabled:border-[var(--omlu-border)] disabled:bg-[var(--omlu-disabled)] disabled:text-[var(--omlu-disabled-text)] disabled:shadow-none"
+              className="omlu-landing-button omlu-landing-button-primary shrink-0"
             >
               {loading ? "Creating restaurant…" : "Create restaurant"}
             </button>
-            <p className="text-sm text-[var(--omlu-text-secondary)]">
+            <p className="omlu-public-copy">
               Staff and kitchen users are added later by an owner or admin.
             </p>
           </div>
         </form>
       </main>
+      <PublicFooter />
     </div>
   );
 }
@@ -237,7 +239,7 @@ function TextField({
   required?: boolean;
 }) {
   return (
-    <label className="flex flex-col gap-1.5 text-sm font-bold">
+    <label className="flex flex-col gap-2 text-sm font-semibold">
       {label}
       <input
         name={name}

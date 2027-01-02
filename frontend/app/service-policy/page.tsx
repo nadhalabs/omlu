@@ -36,7 +36,7 @@ export default function ServicePolicyPage() {
       <div className="space-y-8 text-sm leading-relaxed text-[var(--omlu-text-primary)]">
         <section id="s1">
           <h2 className="text-lg font-black text-[var(--omlu-text-primary)]">1. Cloud-Service & Internet Requirement</h2>
-          <div className="mt-2 rounded-xl border border-orange-200 bg-orange-50 dark:border-orange-900/60 dark:bg-orange-950/30 p-4 text-orange-950 dark:text-orange-200 font-semibold">
+          <div className="mt-2 rounded-xl border border-[var(--omlu-warning-border)] bg-[var(--omlu-warning-background)] p-4 font-semibold text-[var(--omlu-warning-text)]">
             OMLU is designed as an online cloud service. Internet access is generally required for ordering, kitchen updates, bill issuance, payment recording and account administration.
           </div>
           <p className="mt-3">

@@ -34,7 +34,7 @@ test("LegalLayout component provides accessible navigation, TOC, print CSS, and 
   assert.match(layout, /aria-label="Legal documents"/);
   assert.match(layout, /aria-label="Table of contents"/);
   assert.match(layout, /window\.print\(\)/);
-  assert.match(layout, /PublicThemeControl/);
+  assert.match(layout, /LandingThemeToggle/);
 });
 
 test("registration consent checkbox in register/page.tsx contains accessible links to terms and privacy", () => {
@@ -46,14 +46,19 @@ test("registration consent checkbox in register/page.tsx contains accessible lin
   assert.match(register, /I confirm that I’m authorized to create this restaurant account/);
 });
 
-test("login and shared public footers contain legal links", () => {
+test("public footer links to the core legal pages and the policy navigation keeps all legal documents reachable", () => {
   const login = read("app/login/LoginClient.tsx");
-  const landing = read("components/PublicFooter.tsx");
+  const footer = read("components/PublicFooter.tsx");
+  const legalLayout = read("components/LegalLayout.tsx");
   const adminSettings = read("app/admin/settings/AdminSettingsClient.tsx");
 
+  assert.match(login, /<PublicFooter\s*\/>/);
+  assert.match(footer, /href="\/terms"/);
+  assert.match(footer, /href="\/privacy"/);
+  assert.match(footer, /href="\/service-policy#s12"/);
+  assert.match(read("app/service-policy/page.tsx"), /<section id="s12">/);
   for (const path of ["/terms", "/privacy", "/refunds", "/acceptable-use", "/service-policy"]) {
-    assert.ok(login.includes(path), `LoginClient should link to ${path}`);
-    assert.ok(landing.includes(path), `Landing page should link to ${path}`);
+    assert.ok(legalLayout.includes(path), `Legal navigation should link to ${path}`);
     assert.ok(adminSettings.includes(path), `AdminSettingsClient should link to ${path}`);
   }
 });

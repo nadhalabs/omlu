@@ -13,9 +13,8 @@ test("landing header is minimal, sticky, and routes correctly", () => {
   assert.match(page, /<LandingHeader/);
   assert.match(header, /sticky top-0/);
   assert.match(header, /backdrop-blur-md/);
-  for (const label of ["Product", "Pricing", "Sign In", "Get Started"]) assert.match(header, new RegExp(`>${label}<`));
+  for (const label of ["Product", "Sign In", "Get Started"]) assert.match(header, new RegExp(`>${label}<`));
   assert.match(header, /href="\/product"/);
-  assert.match(header, /href="\/pricing"/);
   assert.match(header, /href="\/login"/);
   assert.match(header, /href="\/register"/);
   assert.match(header, /aria-expanded=\{menuOpen\}/);
@@ -24,6 +23,7 @@ test("landing header is minimal, sticky, and routes correctly", () => {
 
 test("public headers link to the demo request form", () => {
   assert.match(header, /href="\/#demo"[^>]*>Book a Demo</);
+  assert.match(header, /const primaryButton = "[^"]*omlu-landing-button-primary/);
   assert.match(page, /<LandingDemoForm/);
   assert.match(demoForm, /id="demo"/);
   assert.match(demoForm, /fetch\("\/api\/sales-leads"/);
@@ -32,19 +32,21 @@ test("public headers link to the demo request form", () => {
   assert.match(demoForm, /Request received\./);
 });
 
-test("landing preserves the hero and exposes product and pricing anchors", () => {
+test("landing preserves the hero and product anchor", () => {
   assert.match(page, /Restaurant operations/);
   assert.match(page, /<h1[^>]*>\s*OMLU/);
   assert.match(page, /id="product"/);
-  assert.match(page, /id="pricing"/);
   assert.match(globals, /scroll-behavior: smooth/);
 });
 
-test("landing pricing stays a concise teaser and routes to the dedicated page", () => {
-  assert.match(page, /Plans that fit the way you operate\./);
-  assert.match(page, /View Pricing/);
-  assert.match(page, /href="\/pricing"/);
-  assert.match(page, /Assisted setup and onboarding available/);
-  assert.doesNotMatch(page, /OMLU_MONTHLY_PRICE|₹999|pricingFeatures/);
+test("pilot pricing is gated while the original pricing route and demo contract are retained", () => {
+  assert.match(read("lib/publicSeo.ts"), /publicPricingEnabled = false/);
+  assert.match(read("app/pricing/page.tsx"), /if \(!publicPricingEnabled\) notFound\(\)/);
+  assert.match(page, /publicPricingEnabled && <section id="pricing"/);
+  assert.match(header, /publicPricingEnabled && <Link href="\/pricing"/);
+  assert.match(read("app/product/page.tsx"), /publicPricingEnabled && <Link href="\/pricing"/);
+  assert.match(page, /planNames=\{publicPricingEnabled \?/);
+  assert.match(demoForm, /useState\("Standard"\)/);
+  assert.match(demoForm, /selected_plan: selectedPlan/);
   assert.match(pricing, /PRICING_PLANS/);
 });

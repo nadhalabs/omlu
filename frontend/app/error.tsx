@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { PublicThemeControl } from "@/components/PublicThemeControl";
+import { LandingThemeToggle } from "@/components/LandingThemeToggle";
 
 export default function GlobalRouteError({
   error,
@@ -25,7 +25,7 @@ export default function GlobalRouteError({
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--omlu-page-background)] px-4 py-12 text-[var(--omlu-text-primary)]">
       <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
-        <PublicThemeControl />
+        <LandingThemeToggle />
       </div>
 
       <main className="w-full max-w-md rounded-3xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] p-8 text-center shadow-lg">
@@ -50,13 +50,13 @@ export default function GlobalRouteError({
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <button
             onClick={() => reset()}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-orange-600 px-5 text-sm font-bold text-white shadow-md transition hover:bg-orange-700 active:scale-95"
+            className="omlu-landing-button omlu-landing-button-primary"
           >
             Try Again
           </button>
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--omlu-border)] bg-[var(--omlu-muted-surface)] px-5 text-sm font-bold text-[var(--omlu-text-primary)] transition hover:bg-[var(--omlu-border)] active:scale-95"
+            className="omlu-landing-button omlu-landing-button-secondary"
           >
             Return to Home
           </Link>

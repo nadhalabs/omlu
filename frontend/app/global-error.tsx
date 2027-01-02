@@ -40,14 +40,14 @@ export default function GlobalError({
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <button
               onClick={() => reset()}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-orange-600 px-5 text-sm font-bold text-white shadow-md transition hover:bg-orange-700 active:scale-95"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-orange-700 px-[1.125rem] text-sm font-semibold text-white transition-colors hover:bg-orange-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
             >
               Reload Application
             </button>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-900 px-5 text-sm font-bold text-slate-200 transition hover:bg-slate-800 active:scale-95"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 px-[1.125rem] text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
             >
               Go to Home
             </a>

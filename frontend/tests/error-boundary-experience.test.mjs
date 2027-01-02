@@ -46,11 +46,11 @@ test("Go Back avoids self-loops and falls back to the resolved role home", () =>
 });
 
 test("404 remains compact, responsive, theme-aware, and free of universal feature cards", () => {
-  assert.match(notFound, /overflow-x-hidden/);
+  assert.match(notFound, /omlu-landing-container/);
   assert.match(notFound, /grid[^"]*lg:grid-cols/);
   assert.match(notFound, /sm:w-auto/);
   assert.match(notFound, /var\(--omlu-page-background\)/);
-  assert.match(notFound, /PublicThemeControl/);
+  assert.match(notFound, /LandingThemeToggle/);
   assert.doesNotMatch(notFound, /Where would you like to go|Orders|Reports|Settings/);
   assert.doesNotMatch(notFound, /href="\/admin\/dashboard"/);
 });

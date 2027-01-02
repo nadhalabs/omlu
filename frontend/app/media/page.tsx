@@ -44,26 +44,26 @@ const structuredData = {
 
 export default function MediaPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--omlu-page-background)] text-[var(--omlu-text-primary)]">
+    <div className="flex min-h-screen flex-col bg-[var(--omlu-page-background)] font-sans text-[var(--omlu-text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
       <LandingHeader themeToggle={<LandingThemeToggle />} />
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-5 pb-14 pt-12 sm:px-8 sm:pt-20">
+      <main className="omlu-landing-container flex flex-1 flex-col gap-8 py-9 sm:gap-10 sm:py-12">
         <section aria-labelledby="media-title" className="max-w-3xl">
-          <h1 id="media-title" className="text-4xl font-black tracking-tight sm:text-6xl">
+          <h1 id="media-title" className="omlu-public-title">
             OMLU Media Library
           </h1>
-          <p className="mt-5 text-lg leading-8 text-[var(--omlu-text-secondary)]">
+          <p className="omlu-public-lead mt-4 max-w-[65ch] text-pretty">
             Official brand assets and illustrations for OMLU, restaurant ordering and operations software by Nadha Labs.
           </p>
         </section>
 
-        <section aria-label="OMLU brand assets" className="grid gap-6 md:grid-cols-2">
+        <section aria-label="OMLU brand assets" className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {publicMediaAssets.map((asset) => (
-            <figure key={asset.path} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)]">
-              <div className="flex aspect-[3/2] items-center justify-center border-b border-[var(--omlu-border)] bg-[var(--omlu-page-background)] p-4 sm:p-6">
+            <figure key={asset.path} className="flex min-w-0 flex-col rounded-2xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)]">
+              <div className="flex aspect-[3/2] items-center justify-center rounded-t-2xl border-b border-[var(--omlu-border)] bg-[var(--omlu-page-background)] p-5 sm:p-6">
                 {/* Keep the original public image URLs in the initial HTML and sitemap. */}
                 <Image
                   src={asset.path}
@@ -75,14 +75,14 @@ export default function MediaPage() {
                 />
               </div>
               <figcaption className="flex flex-1 flex-col p-5 sm:p-6">
-                <h2 className="text-lg font-bold">{asset.title}</h2>
-                <p className="mt-2 leading-7 text-[var(--omlu-text-secondary)]">{asset.caption}</p>
+                <h2 className="text-lg font-semibold leading-6 tracking-tight">{asset.title}</h2>
+                <p className="omlu-public-copy mt-3 text-pretty">{asset.caption}</p>
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-                  <span className="text-xs font-semibold text-[var(--omlu-text-secondary)]">PNG · {asset.width} × {asset.height}</span>
+                  <span className="text-sm font-medium text-[var(--omlu-public-copy)]">PNG · {asset.width} × {asset.height}</span>
                   <a
                     href={asset.path}
                     aria-label={`View original: ${asset.title}`}
-                    className="inline-flex min-h-11 items-center rounded-lg border border-[var(--omlu-border-strong)] px-4 text-sm font-bold hover:bg-[var(--omlu-hover-background)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--omlu-focus-ring)]"
+                    className="omlu-landing-button omlu-landing-button-secondary"
                   >
                     View original
                   </a>

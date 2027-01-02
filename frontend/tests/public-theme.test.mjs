@@ -47,7 +47,8 @@ test("landing uses a compact direct light and dark toggle without a theme panel"
   assert.match(landingControl, /"Switch to dark mode"/);
   assert.match(landingControl, /type="button"/);
   assert.match(landingControl, /size-11/);
-  assert.match(landingControl, /focus-visible:outline/);
+  assert.match(landingControl, /omlu-landing-button/);
+  assert.match(globals, /\.omlu-landing-button:focus-visible\s*\{[^}]*outline:/);
   assert.doesNotMatch(landingControl, /<ThemeToggle|system|<details|<summary/);
 });
 

@@ -2,10 +2,22 @@
 
 import Link from "next/link";
 import { OmluBrandMark } from "@/components/OmluBrandMark";
+import { publicPricingEnabled } from "@/lib/publicSeo";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 
-export function LandingHeader({ themeToggle, isProductPage = false }: { themeToggle: ReactNode; isProductPage?: boolean }) {
+type LandingHeaderProps = {
+  themeToggle: ReactNode;
+  isProductPage?: boolean;
+};
+
+export function LandingHeader({
+  themeToggle,
+  isProductPage = false,
+}: LandingHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const primaryButton = "omlu-landing-button omlu-landing-button-primary omlu-landing-nav-button";
+  const navLink = "omlu-landing-text-link inline-flex min-h-11 items-center px-3 text-[0.9375rem] font-medium text-[var(--omlu-public-copy)] transition-colors aria-[current=page]:font-semibold aria-[current=page]:text-[var(--omlu-text-primary)]";
+  const mobileNavLink = "omlu-landing-text-link flex min-h-12 items-center rounded-lg px-3 text-[0.9375rem] font-medium text-[var(--omlu-public-copy)] hover:bg-[var(--omlu-hover-background)]";
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -18,6 +30,7 @@ export function LandingHeader({ themeToggle, isProductPage = false }: { themeTog
 
   const closeMenu = () => setMenuOpen(false);
   const openDemoForm = (event: MouseEvent<HTMLAnchorElement>) => {
+    closeMenu();
     if (window.location.pathname !== "/") return;
     const demoForm = document.getElementById("demo");
     if (!demoForm) return;
@@ -27,26 +40,27 @@ export function LandingHeader({ themeToggle, isProductPage = false }: { themeTog
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[color-mix(in_srgb,var(--omlu-border)_55%,transparent)] bg-[color-mix(in_srgb,var(--omlu-page-background)_88%,transparent)] backdrop-blur-md">
-      <div className="mx-auto flex h-17 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
-        <Link href="/" aria-label="OMLU home" className="inline-flex min-h-11 shrink-0 items-center gap-1 text-base font-black tracking-[-0.04em] text-[var(--omlu-text-primary)] transition-colors hover:text-orange-500">
-          <OmluBrandMark />
+    <header className="sticky top-0 z-50 border-b border-[var(--omlu-border)] bg-[color-mix(in_srgb,var(--omlu-page-background)_94%,transparent)] font-sans backdrop-blur-md">
+      <div className="omlu-landing-container flex min-h-15 items-center justify-between gap-2 md:min-h-16">
+        <Link href="/" aria-label="OMLU home" className="omlu-landing-text-link inline-flex min-h-11 shrink-0 items-center gap-1.5 text-base font-extrabold tracking-tight text-[var(--omlu-text-primary)] transition-colors">
+          <OmluBrandMark className="size-7" />
           OMLU
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
-          <nav aria-label="Primary navigation" className="flex items-center gap-1">
-            <Link href="/product" aria-current={isProductPage ? "page" : undefined} className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-[var(--omlu-text-muted)] transition-colors hover:text-orange-500">Product</Link>
-            <Link href="/pricing" className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-[var(--omlu-text-muted)] transition-colors hover:text-orange-500">Pricing</Link>
-            <Link href="/login" className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-[var(--omlu-text-muted)] transition-colors hover:text-orange-500">Sign In</Link>
+        <div className="hidden items-center gap-3 md:flex">
+          <nav aria-label="Primary navigation" className="flex items-center">
+            <Link href="/product" aria-current={isProductPage ? "page" : undefined} className={navLink}>Product</Link>
+            <Link href="/faq" className={navLink}>FAQ</Link>
+            {publicPricingEnabled && <Link href="/pricing" className={navLink}>Pricing</Link>}
+            <Link href="/login" className={navLink}>Sign In</Link>
           </nav>
-          <Link href="/#demo" onClick={openDemoForm} className="ml-2 inline-flex min-h-11 items-center justify-center rounded-lg bg-orange-600 px-4 text-sm font-bold text-white transition-colors hover:bg-orange-700">Book a Demo</Link>
-          <Link href="/register" className="ml-3 inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--omlu-primary-action)] px-4 text-sm font-bold text-[var(--omlu-primary-action-text)] transition hover:brightness-95">Get Started</Link>
-          <div className="ml-2">{themeToggle}</div>
+          <Link href="/register" className={primaryButton}>Get Started</Link>
+          <Link href="/#demo" onClick={openDemoForm} className={primaryButton}>Book a Demo</Link>
+          {themeToggle}
         </div>
 
         <div className="flex items-center gap-1 md:hidden">
-          <Link href="/#demo" onClick={openDemoForm} className="inline-flex min-h-10 items-center justify-center rounded-lg bg-orange-600 px-2.5 text-xs font-bold text-white hover:bg-orange-700">Book a Demo</Link>
+          <Link href="/#demo" onClick={openDemoForm} className={primaryButton}>Book a Demo</Link>
           {themeToggle}
           <button
             type="button"
@@ -54,7 +68,7 @@ export function LandingHeader({ themeToggle, isProductPage = false }: { themeTog
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen((open) => !open)}
-            className="inline-flex size-11 items-center justify-center rounded-lg text-[var(--omlu-text-secondary)] transition-colors hover:bg-[var(--omlu-hover-background)] hover:text-orange-500"
+            className="omlu-landing-button omlu-landing-button-secondary omlu-landing-icon-button size-11 shrink-0"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               {menuOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -64,12 +78,13 @@ export function LandingHeader({ themeToggle, isProductPage = false }: { themeTog
       </div>
 
       {menuOpen && (
-        <div id="mobile-navigation" className="border-t border-[color-mix(in_srgb,var(--omlu-border)_55%,transparent)] bg-[color-mix(in_srgb,var(--omlu-page-background)_96%,transparent)] px-5 pb-5 pt-3 backdrop-blur-md md:hidden">
-          <nav aria-label="Mobile navigation" className="mx-auto grid max-w-6xl gap-1">
-            <Link href="/product" onClick={closeMenu} aria-current={isProductPage ? "page" : undefined} className="flex min-h-12 items-center rounded-lg px-3 text-sm font-semibold text-[var(--omlu-text-secondary)] hover:bg-[var(--omlu-hover-background)] hover:text-orange-500">Product</Link>
-            <Link href="/pricing" onClick={closeMenu} className="flex min-h-12 items-center rounded-lg px-3 text-sm font-semibold text-[var(--omlu-text-secondary)] hover:bg-[var(--omlu-hover-background)] hover:text-orange-500">Pricing</Link>
-            <Link href="/login" onClick={closeMenu} className="flex min-h-12 items-center rounded-lg px-3 text-sm font-semibold text-[var(--omlu-text-secondary)] hover:bg-[var(--omlu-hover-background)] hover:text-orange-500">Sign In</Link>
-            <Link href="/register" onClick={closeMenu} className="mt-2 inline-flex min-h-12 items-center justify-center rounded-lg bg-[var(--omlu-primary-action)] px-4 text-sm font-bold text-[var(--omlu-primary-action-text)]">Get Started</Link>
+        <div id="mobile-navigation" className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.75rem)] overflow-y-auto border-b border-[var(--omlu-border)] bg-[var(--omlu-page-background)] md:hidden">
+          <nav aria-label="Mobile navigation" className="omlu-landing-container grid gap-1 pb-4 pt-2">
+            <Link href="/product" onClick={closeMenu} aria-current={isProductPage ? "page" : undefined} className={mobileNavLink}>Product</Link>
+            <Link href="/faq" onClick={closeMenu} className={mobileNavLink}>FAQ</Link>
+            {publicPricingEnabled && <Link href="/pricing" onClick={closeMenu} className={mobileNavLink}>Pricing</Link>}
+            <Link href="/login" onClick={closeMenu} className={mobileNavLink}>Sign In</Link>
+            <Link href="/register" onClick={closeMenu} className={`${primaryButton} mt-1`}>Get Started</Link>
           </nav>
         </div>
       )}

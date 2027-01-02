@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
 export const publicSiteOrigin = "https://www.omlu.in";
-export const publicPaths = [
+export const publicPricingEnabled = false;
+
+const sitePagePaths = [
   "/",
   "/product",
   "/pricing",
@@ -16,8 +18,10 @@ export const publicPaths = [
   "/media",
 ] as const;
 
+export const publicPaths = sitePagePaths.filter((path) => publicPricingEnabled || path !== "/pricing");
+
 export function publicPageMetadata(
-  path: (typeof publicPaths)[number],
+  path: (typeof sitePagePaths)[number],
   title: string,
   description: string,
 ): Metadata {

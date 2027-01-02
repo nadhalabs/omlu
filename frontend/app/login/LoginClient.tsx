@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { FormToast } from "@/components/FormToast";
 import { PasswordInput } from "@/components/PasswordInput";
 import { LandingThemeToggle } from "@/components/LandingThemeToggle";
+import { PublicFooter } from "@/components/PublicFooter";
 import { AuthErrorAlert } from "@/components/AuthErrorAlert";
 import { AuthErrorPresentation, presentAuthError } from "@/lib/authError";
 import { staffLogin, ApiError } from "@/lib/api";
@@ -105,105 +106,98 @@ export default function LoginClient() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--omlu-muted-surface)] px-4 py-12 text-[var(--omlu-text-primary)]">
+    <div className="flex min-h-screen flex-col bg-[var(--omlu-page-background)] font-sans text-[var(--omlu-text-primary)]">
       <FormToast message={toast} onDismiss={() => setToast(null)} />
-      <div className="flex w-full max-w-md flex-col gap-4 lg:max-w-4xl lg:flex-row lg:items-center">
-      <main className="w-full rounded-lg border border-[var(--omlu-border-strong)] bg-[var(--omlu-primary-surface)] p-8 shadow-sm lg:flex-1">
-        <div className="mb-2 flex justify-end"><LandingThemeToggle /></div>
-        <div className="mb-8">
-          <Link href="/" className="inline-flex items-center gap-1 text-sm font-black uppercase tracking-widest text-orange-700">
-            <OmluBrandMark /> OMLU
-          </Link>
-          <h1 className="mt-3 text-2xl font-black tracking-tight">Sign In</h1>
-          <p className="mt-2 text-sm text-[var(--omlu-text-secondary)]">Access your restaurant’s OMLU workspace.</p>
-        </div>
-
-        {error && <AuthErrorAlert error={error} loading={loading} onRetry={() => void submitLogin()} />}
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-          <label className="flex flex-col gap-1.5 text-sm font-bold">
-            Restaurant username
-            <input
-              type="text"
-              name="restaurant_slug"
-              value={restaurantSlug}
-              onChange={(e) => {
-                setRestaurantSlug(e.target.value);
-                setFieldError("restaurant_slug");
-              }}
-              placeholder="e.g. nadha-cafe"
-              disabled={loading}
-              autoComplete="organization"
-              aria-invalid={Boolean(fieldErrors.restaurant_slug)}
-              className={`h-12 rounded-lg border px-4 text-sm font-medium outline-none transition focus:border-orange-600 ${
-                fieldErrors.restaurant_slug ? "border-red-500" : "border-[var(--omlu-border-strong)]"
-              }`}
-            />
-            {fieldErrors.restaurant_slug && <span className="text-xs font-semibold text-red-600">{fieldErrors.restaurant_slug}</span>}
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm font-bold">
-            Personal username or email
-            <input
-              type="text"
-              name="login"
-              value={login}
-              onChange={(e) => {
-                setLogin(e.target.value);
-                setFieldError("login");
-              }}
-              placeholder="e.g. nadha"
-              disabled={loading}
-              autoComplete="username"
-              aria-invalid={Boolean(fieldErrors.login)}
-              className={`h-12 rounded-lg border px-4 text-sm font-medium outline-none transition focus:border-orange-600 ${
-                fieldErrors.login ? "border-red-500" : "border-[var(--omlu-border-strong)]"
-              }`}
-            />
-            {fieldErrors.login && <span className="text-xs font-semibold text-red-600">{fieldErrors.login}</span>}
-          </label>
-
-          <PasswordInput
-            name="password"
-            label="Password"
-            value={password}
-            error={fieldErrors.password}
-            disabled={loading}
-            autoComplete="current-password"
-            onChange={(value) => {
-              setPassword(value);
-              setFieldError("password");
-            }}
-          />
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="mt-2 h-12 rounded-lg bg-orange-500 px-6 text-sm font-bold text-[var(--omlu-primary-action-text)] transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-[var(--omlu-muted-surface)]"
-          >
-            {loading ? "Signing in..." : "Login"}
-          </button>
-        </form>
-
-        <p className="mt-7 text-center text-sm text-[var(--omlu-text-secondary)]">
-          New to OMLU?{" "}
-          <Link href="/register" className="font-bold text-[var(--omlu-text-primary)] underline underline-offset-4">
-            Create Restaurant
-          </Link>
-        </p>
-        <footer className="mt-6 border-t border-[var(--omlu-border)] pt-4 text-center text-xs text-[var(--omlu-text-secondary)]">
-          <div className="flex flex-wrap items-center justify-center gap-3 font-semibold">
-            <Link href="/faq" className="hover:text-orange-600 underline">FAQ</Link>
-            <Link href="/terms" className="hover:text-orange-600 underline">Terms</Link>
-            <Link href="/privacy" className="hover:text-orange-600 underline">Privacy</Link>
-            <Link href="/refunds" className="hover:text-orange-600 underline">Refunds</Link>
-            <Link href="/acceptable-use" className="hover:text-orange-600 underline">Acceptable Use</Link>
-            <Link href="/service-policy" className="hover:text-orange-600 underline">Service Policy</Link>
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-5 px-4 py-9 sm:py-12 lg:max-w-4xl lg:flex-row lg:items-center lg:gap-7">
+        <main className="w-full rounded-2xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] p-6 sm:p-8 lg:flex-1">
+          <div className="mb-6">
+            <div className="flex items-center justify-between gap-3">
+              <Link href="/" className="omlu-landing-text-link inline-flex min-h-11 items-center gap-1.5 text-sm font-extrabold tracking-tight">
+                <OmluBrandMark className="size-7" /> OMLU
+              </Link>
+              <LandingThemeToggle />
+            </div>
+            <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-[-0.04em]">Sign In</h1>
+            <p className="omlu-public-copy mt-3">Access your restaurant’s OMLU workspace.</p>
           </div>
-        </footer>
-      </main>
-      <AndroidDownloadCard variant="login" className="w-full lg:max-w-sm" />
+
+          {error && <AuthErrorAlert error={error} loading={loading} onRetry={() => void submitLogin()} />}
+
+          <form onSubmit={handleSubmit} className="omlu-public-auth flex flex-col gap-5">
+            <label className="flex flex-col gap-2 text-sm font-semibold">
+              Restaurant username
+              <input
+                type="text"
+                name="restaurant_slug"
+                value={restaurantSlug}
+                onChange={(e) => {
+                  setRestaurantSlug(e.target.value);
+                  setFieldError("restaurant_slug");
+                }}
+                placeholder="e.g. nadha-cafe"
+                disabled={loading}
+                autoComplete="organization"
+                aria-invalid={Boolean(fieldErrors.restaurant_slug)}
+                className={`h-12 rounded-lg border px-4 text-sm font-medium outline-none transition focus:border-orange-600 ${
+                  fieldErrors.restaurant_slug ? "border-red-500" : "border-[var(--omlu-border-strong)]"
+                }`}
+              />
+              {fieldErrors.restaurant_slug && <span className="text-xs font-semibold text-red-600">{fieldErrors.restaurant_slug}</span>}
+            </label>
+
+            <label className="flex flex-col gap-2 text-sm font-semibold">
+              Personal username or email
+              <input
+                type="text"
+                name="login"
+                value={login}
+                onChange={(e) => {
+                  setLogin(e.target.value);
+                  setFieldError("login");
+                }}
+                placeholder="e.g. nadha"
+                disabled={loading}
+                autoComplete="username"
+                aria-invalid={Boolean(fieldErrors.login)}
+                className={`h-12 rounded-lg border px-4 text-sm font-medium outline-none transition focus:border-orange-600 ${
+                  fieldErrors.login ? "border-red-500" : "border-[var(--omlu-border-strong)]"
+                }`}
+              />
+              {fieldErrors.login && <span className="text-xs font-semibold text-red-600">{fieldErrors.login}</span>}
+            </label>
+
+            <PasswordInput
+              name="password"
+              label="Password"
+              value={password}
+              error={fieldErrors.password}
+              disabled={loading}
+              autoComplete="current-password"
+              onChange={(value) => {
+                setPassword(value);
+                setFieldError("password");
+              }}
+            />
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="omlu-landing-button omlu-landing-button-primary"
+            >
+              {loading ? "Signing in..." : "Login"}
+            </button>
+          </form>
+
+          <p className="omlu-public-copy mt-5 text-center">
+            New to OMLU?{" "}
+            <Link href="/register" className="omlu-landing-text-link font-semibold text-[var(--omlu-text-primary)] underline underline-offset-4">
+              Create Restaurant
+            </Link>
+          </p>
+        </main>
+        <AndroidDownloadCard variant="login" className="w-full lg:max-w-sm" />
       </div>
+      <PublicFooter />
     </div>
   );
 }

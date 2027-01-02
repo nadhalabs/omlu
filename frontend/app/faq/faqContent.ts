@@ -45,6 +45,7 @@ export const FAQ_ITEMS = [
       "OMLU supports structured table operations, role-based staff access, kitchen workflows, service requests and billing within a restaurant. It does not claim multi-branch management on this page.",
   },
   {
+    id: "about-omlu",
     question: "Who built OMLU?",
     answer:
       "OMLU is built by Nadha Labs, an Indian technology company founded by Kailasanadh G in 2025.",

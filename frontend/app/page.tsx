@@ -7,7 +7,8 @@ import { LandingDemoForm } from "@/components/LandingDemoForm";
 import { PublicFooter } from "@/components/PublicFooter";
 import { mediaAssetUrl, omluLogo } from "@/lib/publicMedia";
 import { legalConfig } from "@/lib/legalConfig";
-import { publicPageMetadata, publicSiteOrigin } from "@/lib/publicSeo";
+import { PRICING_PLANS } from "@/lib/pricing";
+import { publicPageMetadata, publicPricingEnabled, publicSiteOrigin } from "@/lib/publicSeo";
 
 const description = "A unified operations platform for restaurants, connecting QR ordering, kitchen workflows, billing, payment records and everyday operations.";
 
@@ -37,85 +38,85 @@ const structuredData = {
 };
 
 export default function Home() {
+  const primaryButton = "omlu-landing-button omlu-landing-button-primary";
+  const secondaryButton = "omlu-landing-button omlu-landing-button-secondary";
+
   return (
-    <div className="min-h-screen overflow-x-clip bg-[var(--omlu-page-background)] text-[var(--omlu-text-primary)]">
+    <div className="min-h-screen bg-[var(--omlu-page-background)] font-sans text-[var(--omlu-text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
       <LandingHeader themeToggle={<LandingThemeToggle />} />
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-5 py-10 sm:px-8 sm:py-14">
-        <section className="grid items-center gap-10 py-8 sm:py-14 lg:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] lg:gap-12">
-          <div className="min-w-0 max-w-2xl">
-            <p className="mb-3 text-sm font-black uppercase tracking-widest text-orange-700">
+      <main className="omlu-landing-container flex flex-col gap-9 pb-12 pt-8 md:gap-10 md:pb-16">
+        <section className="grid items-center gap-7 sm:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] sm:gap-[clamp(1.5rem,4vw,4rem)]" aria-labelledby="home-title">
+          <div className="min-w-0">
+            <p className="omlu-landing-eyebrow">
               Restaurant operations
             </p>
-            <h1 className="text-4xl font-black tracking-tight text-[var(--omlu-text-primary)] sm:text-5xl">
+            <h1 id="home-title" className="mt-2.5 text-[clamp(3.375rem,5.3vw,4.75rem)] font-bold leading-none tracking-[-0.055em]">
               OMLU
             </h1>
-            <p className="mt-5 text-lg leading-8 text-[var(--omlu-text-secondary)]">
+            <p className="mt-4 max-w-[34ch] text-pretty text-[clamp(1.1875rem,1rem+0.6vw,1.5rem)] leading-[1.5] text-[var(--omlu-public-copy)]">
               Restaurant ordering, table service, kitchen, billing, and staff
               management in one system.
             </p>
 
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/login"
-                className="inline-flex h-12 items-center justify-center rounded-lg bg-[var(--omlu-primary-action)] px-6 text-sm font-bold text-[var(--omlu-primary-action-text)] transition hover:brightness-95"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/register"
-                className="inline-flex h-12 items-center justify-center rounded-lg border border-[var(--omlu-border-strong)] bg-[var(--omlu-primary-surface)] px-6 text-sm font-bold text-[var(--omlu-text-primary)] transition hover:bg-[var(--omlu-hover-background)]"
-              >
-                Get Started
-              </Link>
+            <div className="mt-6 flex flex-wrap gap-3 md:mt-7">
+              <Link href="/register" className={primaryButton}>Get Started</Link>
+              <Link href="/login" className={secondaryButton}>Sign In</Link>
             </div>
 
-            <p className="mt-8 max-w-lg text-sm leading-6 text-[var(--omlu-text-secondary)]">
+            <p className="omlu-public-copy mt-5 max-w-[44ch] text-pretty md:mt-6">
               Customers should scan the QR code placed on their table to view the
               menu and order.
             </p>
           </div>
 
-          <div className="flex min-w-0 justify-center lg:justify-end">
-            <Image
-              src="/images/omlu-landing.png"
-              alt="OMLU restaurant ordering and operations"
-              width={1536}
-              height={1024}
-              priority
-              sizes="(min-width: 1024px) 55vw, 100vw"
-              className="h-auto w-full max-w-[720px] object-contain"
-            />
+          <Image
+            src="/images/omlu-landing.png"
+            alt="OMLU restaurant ordering and operations"
+            width={1536}
+            height={1024}
+            preload
+            sizes="(min-width: 1320px) 640px, (min-width: 640px) 48vw, (min-width: 480px) 28rem, calc(100vw - 2rem)"
+            className="h-auto w-full max-w-md justify-self-center object-contain sm:max-w-none"
+          />
+        </section>
+
+        <section id="product" className="grid scroll-mt-22 gap-x-8 gap-y-5 border-t border-[var(--omlu-border)] pt-6 md:grid-cols-[minmax(0,1fr)_auto]" aria-labelledby="features-title">
+          <div>
+            <p className="omlu-landing-eyebrow">One connected workspace</p>
+            <h2 id="features-title" className="omlu-public-section-title mt-2 text-balance md:text-pretty">Built for every part of restaurant service</h2>
           </div>
+          <ul className="grid auto-rows-fr gap-3 min-[360px]:grid-cols-2 md:col-span-2 md:gap-4 lg:grid-cols-4">
+            {["Tables and QR ordering", "Kitchen activity", "Staff operations", "Billing and status"].map((feature) => (
+              <li key={feature} className="flex min-h-15 items-center rounded-xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] px-4 py-3 text-[0.9375rem] font-semibold leading-6 md:px-5">
+                {feature}
+              </li>
+            ))}
+          </ul>
+          <Link href="/product" className="omlu-landing-text-link inline-flex min-h-11 items-center justify-self-start text-[0.9375rem] font-semibold underline decoration-[var(--omlu-border-strong)] underline-offset-4 transition-colors md:col-start-2 md:row-start-1 md:self-end md:justify-self-end">Explore the Product</Link>
         </section>
 
-        <section id="product" className="scroll-mt-24" aria-labelledby="features-title">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-orange-700">One connected workspace</p>
-          <h2 id="features-title" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Built for every part of restaurant service</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {["Tables and QR ordering", "Kitchen activity", "Staff operations", "Billing and status"].map((feature) => <div key={feature} className="rounded-2xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] p-5 text-sm font-bold shadow-sm">{feature}</div>)}
-          </div>
-          <Link href="/product" className="mt-5 inline-flex min-h-11 items-center font-bold text-[var(--omlu-text-primary)] underline underline-offset-4 hover:text-orange-600">Explore the Product</Link>
-        </section>
+        {publicPricingEnabled && <section id="pricing" className="scroll-mt-20 rounded-xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] px-5 py-6 text-center sm:px-8 sm:py-8" aria-labelledby="landing-pricing-title">
+          <p className="omlu-landing-eyebrow">Pricing</p>
+          <h2 id="landing-pricing-title" className="mx-auto mt-1 max-w-2xl text-2xl font-semibold leading-tight tracking-tight sm:text-[2rem]">Plans that fit the way you operate.</h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-pretty text-[var(--omlu-text-secondary)] sm:text-base">Compare plans for cafés and restaurants that want to keep ordering, kitchen, staff and billing connected.</p>
+          <Link href="/pricing" className={`${primaryButton} mt-4`}>View Pricing</Link>
+          <p className="mt-3 text-xs font-medium text-[var(--omlu-text-muted)]">Assisted setup and onboarding available.</p>
+        </section>}
 
-        <section id="pricing" className="scroll-mt-24 rounded-2xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] px-6 py-10 text-center sm:px-10 sm:py-14" aria-labelledby="landing-pricing-title">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-orange-600">Pricing</p>
-          <h2 id="landing-pricing-title" className="mx-auto mt-3 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Plans that fit the way you operate.</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[var(--omlu-text-secondary)] sm:text-base">Compare plans for cafés and restaurants that want to keep ordering, kitchen, staff and billing connected.</p>
-          <Link href="/pricing" className="mt-7 inline-flex min-h-12 items-center justify-center rounded-lg bg-[var(--omlu-primary-action)] px-6 text-sm font-bold text-[var(--omlu-primary-action-text)] transition hover:brightness-95">View Pricing</Link>
-          <p className="mt-4 text-xs font-semibold text-[var(--omlu-text-muted)]">Assisted setup and onboarding available.</p>
-        </section>
-
-        <LandingDemoForm />
+        <LandingDemoForm planNames={publicPricingEnabled ? PRICING_PLANS.map(({ name }) => name) : undefined} />
 
         <AndroidDownloadCard variant="landing" />
 
-        <section className="rounded-2xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] p-7 text-center sm:p-9" aria-labelledby="final-cta-title">
-          <h2 id="final-cta-title" className="text-2xl font-black">Ready to run service with OMLU?</h2>
-          <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row"><Link href="/login" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-[var(--omlu-primary-action)] px-6 text-sm font-bold text-[var(--omlu-primary-action-text)] hover:brightness-95">Sign In</Link><Link href="/register" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-[var(--omlu-border-strong)] px-6 text-sm font-bold hover:bg-[var(--omlu-hover-background)]">Get Started</Link></div>
+        <section className="rounded-2xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] px-6 py-9 text-center sm:py-11" aria-labelledby="final-cta-title">
+          <h2 id="final-cta-title" className="omlu-public-section-title text-balance">Ready to run service with OMLU?</h2>
+          <div className="mt-5 flex flex-wrap justify-center gap-3 sm:mt-6">
+            <Link href="/register" className={primaryButton}>Get Started</Link>
+            <Link href="/login" className={secondaryButton}>Sign In</Link>
+          </div>
         </section>
       </main>
       <PublicFooter />

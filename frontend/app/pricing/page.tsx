@@ -1,14 +1,15 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { OmluBrandMark } from "@/components/OmluBrandMark";
 import { LandingThemeToggle } from "@/components/LandingThemeToggle";
-import { publicPageMetadata } from "@/lib/publicSeo";
+import { publicPageMetadata, publicPricingEnabled } from "@/lib/publicSeo";
 import styles from "./pricing.module.css";
 
-export const metadata = publicPageMetadata(
+export const metadata = publicPricingEnabled ? publicPageMetadata(
   "/pricing",
   "Pricing | OMLU",
   "Simple OMLU plans for restaurants, with QR ordering, kitchen operations, billing, reporting and more.",
-);
+) : { robots: { index: false, follow: false } };
 
 type Plan = {
   name: string;
@@ -100,6 +101,8 @@ const plans: Plan[] = [
 ];
 
 export default function PricingPage() {
+  if (!publicPricingEnabled) notFound();
+
   return (
     <div className={styles.page}>
       <div className={styles.glowOne} aria-hidden="true" />

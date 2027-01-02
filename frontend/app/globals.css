@@ -7,6 +7,7 @@
   --omlu-primary: #18181b;
   --omlu-accent: #f97316;
   --omlu-accent-dark: #ea580c;
+  --omlu-accent-text: #c2410c;
   --omlu-accent-soft: #fff1e6;
   --omlu-surface: #ffffff;
   --omlu-primary-surface: #ffffff;
@@ -18,6 +19,7 @@
   --omlu-text: #18181b;
   --omlu-text-primary: #18181b;
   --omlu-text-secondary: #71717a;
+  --omlu-public-copy: #52525b;
   --omlu-text-muted: #71717a;
   --omlu-input-background: #ffffff;
   --omlu-hover-background: #f4f4f5;
@@ -49,6 +51,7 @@
   --omlu-primary: #fafafa;
   --omlu-accent: #fb923c;
   --omlu-accent-dark: #f97316;
+  --omlu-accent-text: #fb923c;
   --omlu-accent-soft: #431407;
   --omlu-surface: #18181b;
   --omlu-primary-surface: #18181b;
@@ -60,6 +63,7 @@
   --omlu-text: #fafafa;
   --omlu-text-primary: #fafafa;
   --omlu-text-secondary: #d4d4d8;
+  --omlu-public-copy: #d4d4d8;
   --omlu-text-muted: #a1a1aa;
   --omlu-input-background: #18181b;
   --omlu-hover-background: #3f3f46;
@@ -131,6 +135,115 @@ html {
   mask-repeat: no-repeat;
 }
 
+.omlu-landing-container {
+  width: 100%;
+  max-width: 82.5rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3.5vw, 3rem);
+}
+
+.omlu-landing-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.omlu-landing-eyebrow,
+.omlu-landing-text-link:hover {
+  color: var(--omlu-accent-text);
+}
+
+.omlu-public-title {
+  font-size: clamp(2.125rem, 4.4vw, 3.5rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.omlu-public-section-title {
+  font-size: clamp(1.625rem, 2.5vw, 2rem);
+  font-weight: 650;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+
+.omlu-public-lead {
+  color: var(--omlu-public-copy);
+  font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.1875rem);
+  line-height: 1.6;
+}
+
+.omlu-public-copy {
+  color: var(--omlu-public-copy);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.omlu-landing-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  padding-inline: 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.omlu-landing-button-primary {
+  background-color: var(--color-orange-600);
+  color: #fff;
+}
+
+.omlu-landing-button-primary:hover:not(:disabled) {
+  background-color: var(--color-orange-700);
+}
+
+.omlu-landing-button-secondary {
+  border-color: var(--omlu-border-strong);
+  background-color: var(--omlu-primary-surface);
+  color: var(--omlu-text-primary);
+}
+
+.omlu-landing-button-secondary:hover:not(:disabled) {
+  background-color: var(--omlu-hover-background);
+}
+
+.omlu-landing-button:focus-visible {
+  outline: 2px solid var(--omlu-accent-text);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.omlu-landing-button:disabled {
+  border-color: var(--omlu-border);
+  background-color: var(--omlu-disabled);
+  color: var(--omlu-disabled-text);
+  cursor: not-allowed;
+}
+
+.omlu-landing-icon-button {
+  padding-inline: 0;
+}
+
+.omlu-landing-nav-button {
+  padding-inline: 0.875rem;
+}
+
+@media (max-width: 47.999rem) {
+  .omlu-landing-nav-button {
+    padding-inline: 0.625rem;
+    font-size: 0.75rem;
+  }
+}
+
 .omlu-lead-input {
   min-height: 48px;
   width: 100%;
@@ -139,8 +252,8 @@ html {
   background: var(--omlu-input-background);
   padding: 0.75rem;
   color: var(--omlu-text-primary);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 400;
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 
@@ -193,8 +306,8 @@ html {
   background: transparent;
   padding: 0.75rem;
   color: var(--omlu-text-primary);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 400;
   outline: 0;
   box-shadow: none;
 }
@@ -347,10 +460,26 @@ a.text-white[aria-disabled="true"] {
   color: var(--omlu-text-primary);
 }
 
+.omlu-public-auth input:not([type="checkbox"]) {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.legal-article > div {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.legal-article h2 {
+  font-weight: 650;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+
 .legal-article h3 {
   color: var(--omlu-text-primary);
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 650;
   line-height: 1.45;
 }
 
@@ -375,10 +504,14 @@ a.text-white[aria-disabled="true"] {
 }
 
 .legal-article a {
-  color: #ea580c;
+  color: var(--omlu-accent-text);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.legal-article section[id] {
+  scroll-margin-top: 5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

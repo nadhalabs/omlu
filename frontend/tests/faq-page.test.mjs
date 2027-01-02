@@ -56,17 +56,18 @@ test("FAQ is public and does not expose operational routes", () => {
   assert.doesNotMatch(content, /session token|join code|restaurant slug|restaurant ID/i);
 });
 
-test("public homepage and login footer link to FAQ", () => {
+test("homepage and login share the footer that links to the FAQ company answer", () => {
   assert.match(home, /<PublicFooter\s*\/>/);
-  assert.match(read("components/PublicFooter.tsx"), /href="\/faq"/);
-  assert.match(login, /href="\/faq"/);
+  assert.match(login, /<PublicFooter\s*\/>/);
+  assert.match(read("components/PublicFooter.tsx"), /href="\/faq#about-omlu"/);
+  assert.match(content, /id: "about-omlu"/);
 });
 
 test("FAQ disclosures and responsive shell preserve accessibility", () => {
   assert.match(page, /<details/);
   assert.match(page, /<summary/);
   assert.match(page, /min-h-14/);
-  assert.match(page, /overflow-x-hidden/);
+  assert.match(page, /omlu-landing-container/);
   assert.match(page, /focus-visible:outline/);
 });
 

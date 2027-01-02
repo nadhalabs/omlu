@@ -11,7 +11,7 @@ export function LandingThemeToggle() {
       type="button"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={() => setPreference(isDark ? "light" : "dark")}
-      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-[var(--omlu-border)] bg-[var(--omlu-elevated-surface)] text-[var(--omlu-text-secondary)] shadow-sm transition-colors hover:bg-[var(--omlu-hover-background)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--omlu-focus-ring)]"
+      className="omlu-landing-button omlu-landing-button-secondary omlu-landing-icon-button size-11 shrink-0"
     >
       {isDark ? (
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

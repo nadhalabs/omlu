@@ -5,7 +5,8 @@ import Link from "next/link";
 import { OmluBrandMark } from "@/components/OmluBrandMark";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { PublicThemeControl } from "@/components/PublicThemeControl";
+import { LandingThemeToggle } from "@/components/LandingThemeToggle";
+import { PublicFooter } from "@/components/PublicFooter";
 import { getStaffMe } from "@/lib/api";
 import { roleHomePath } from "@/lib/roleRoutes";
 import type { CurrentStaffResponse } from "@/lib/types";
@@ -57,10 +58,10 @@ export function recoveryForStaff(staff: CurrentStaffResponse | null): {
 }
 
 const primaryActionClass =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--omlu-primary-action)] px-6 text-sm font-black text-[var(--omlu-primary-action-text)] shadow-sm transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--omlu-focus-ring)] sm:w-auto";
+  "omlu-landing-button omlu-landing-button-primary w-full sm:w-auto";
 
 const secondaryActionClass =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-[var(--omlu-border-strong)] bg-[var(--omlu-primary-surface)] px-6 text-sm font-bold text-[var(--omlu-text-primary)] transition hover:bg-[var(--omlu-hover-background)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--omlu-focus-ring)] sm:w-auto";
+  "omlu-landing-button omlu-landing-button-secondary w-full sm:w-auto";
 
 export default function NotFound() {
   const router = useRouter();
@@ -106,33 +107,33 @@ export default function NotFound() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[var(--omlu-page-background)] text-[var(--omlu-text-primary)]">
-      <header className="border-b border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] px-4 py-3 sm:px-8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
+    <div className="flex min-h-screen flex-col bg-[var(--omlu-page-background)] font-sans text-[var(--omlu-text-primary)]">
+      <header className="border-b border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)]">
+        <div className="omlu-landing-container flex min-h-14 items-center justify-between md:min-h-15">
           <Link
             href="/"
             aria-label="OMLU Home"
-            className="inline-flex shrink-0 items-center gap-1 text-xl font-black tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--omlu-focus-ring)]"
+            className="omlu-landing-text-link inline-flex min-h-11 shrink-0 items-center gap-1.5 font-extrabold tracking-tight"
           >
-            <OmluBrandMark /> OMLU
+            <OmluBrandMark className="size-7" /> OMLU
           </Link>
-          <PublicThemeControl />
+          <LandingThemeToggle />
         </div>
       </header>
 
-      <main className="mx-auto grid min-h-[calc(100dvh-69px)] w-full max-w-7xl items-center gap-7 px-4 py-8 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-12 lg:py-14">
+      <main className="omlu-landing-container grid flex-1 items-center gap-5 py-7 sm:py-9 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-9">
         <div className="order-2 mx-auto w-full max-w-xl text-center lg:order-1 lg:mx-0 lg:text-left">
           <p className="inline-flex rounded-full border border-[var(--omlu-warning-border)] bg-[var(--omlu-warning-background)] px-3 py-1.5 text-xs font-black uppercase tracking-[0.14em] text-[var(--omlu-warning-text)]">
             404 · Page not found
           </p>
-          <h1 className="mt-5 text-balance text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">
+          <h1 className="omlu-public-title mt-3 text-balance">
             Oops — this page is not on the menu.
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-pretty text-base leading-7 text-[var(--omlu-text-secondary)] lg:mx-0 lg:text-lg">
+          <p className="mx-auto mt-3 max-w-xl text-pretty text-base leading-6 text-[var(--omlu-text-secondary)] lg:mx-0 lg:text-lg">
             The page you’re looking for doesn’t exist, may have moved, or you may not have access to it.
           </p>
 
-          <nav aria-label="Page recovery" className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
+          <nav aria-label="Page recovery" className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
             {authResolved ? (
               <>
                 <Link href={recovery.primary.href} className={primaryActionClass}>
@@ -167,6 +168,7 @@ export default function NotFound() {
           />
         </div>
       </main>
+      <PublicFooter />
     </div>
   );
 }

@@ -7,7 +7,7 @@ import nextConfig from "../next.config";
 
 test("sitemap and metadata use the same canonical URLs for public routes", () => {
   const paths = [
-    "/", "/product", "/pricing", "/register", "/login", "/faq",
+    "/", "/product", "/register", "/login", "/faq",
     "/terms", "/privacy", "/refunds", "/acceptable-use", "/service-policy", "/media",
   ] as const;
   const urls = paths.map((path) => `https://www.omlu.in${path}`);

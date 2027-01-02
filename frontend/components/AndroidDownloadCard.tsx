@@ -20,8 +20,12 @@ function AndroidIcon({ className = "h-5 w-5" }: { className?: string }) {
   );
 }
 
-function DownloadLink({ compact = false }: { compact?: boolean }) {
+function DownloadLink({ variant = "landing" }: { variant?: NonNullable<AndroidDownloadCardProps["variant"]> }) {
   const [pressed, setPressed] = useState(false);
+  const appearance = variant === "compact"
+    ? "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[var(--omlu-primary-action)] px-3 text-xs font-black text-[var(--omlu-primary-action-text)] shadow-sm transition motion-safe:hover:-translate-y-0.5 hover:brightness-95 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2"
+    : "omlu-landing-button omlu-landing-button-primary w-full sm:w-auto";
+
   return (
     <a
       href="/downloads/omlu.apk"
@@ -29,11 +33,11 @@ function DownloadLink({ compact = false }: { compact?: boolean }) {
       onPointerDown={() => setPressed(true)}
       onPointerUp={() => setPressed(false)}
       onPointerLeave={() => setPressed(false)}
-      className={`${compact ? "min-h-10 px-3 text-xs" : "min-h-12 w-full px-5 text-sm sm:w-auto"} inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--omlu-primary-action)] font-black text-[var(--omlu-primary-action-text)] shadow-sm transition motion-safe:hover:-translate-y-0.5 hover:brightness-95 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 ${pressed ? "scale-[0.98]" : ""}`}
+      className={`${appearance} ${pressed ? "scale-[0.98]" : ""}`}
       aria-label="Download OMLU APK for Android"
     >
       <AndroidIcon />
-      {compact ? "Download app" : "Download OMLU for Android"}
+      {variant === "landing" ? "Download OMLU for Android" : "Download app"}
     </a>
   );
 }
@@ -64,7 +68,7 @@ export function AndroidDownloadCard({ variant = "landing", dismissible = false, 
             <div><p className="text-sm font-black">OMLU works better on Android</p><p className="mt-0.5 text-xs leading-5 text-[var(--omlu-text-secondary)]">Get quicker access to tables, orders, and kitchen activity.</p></div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <DownloadLink compact />
+            <DownloadLink variant="compact" />
             {dismissible && <button type="button" onClick={dismiss} className="min-h-10 rounded-lg px-3 text-xs font-bold text-[var(--omlu-text-secondary)] hover:bg-[var(--omlu-hover-background)] hover:text-[var(--omlu-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">Dismiss</button>}
           </div>
         </div>
@@ -74,36 +78,36 @@ export function AndroidDownloadCard({ variant = "landing", dismissible = false, 
 
   if (variant === "login") {
     return (
-      <aside className={`rounded-xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] p-5 shadow-sm ${className}`} aria-labelledby="android-login-title">
+      <aside className={`rounded-2xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] p-6 sm:p-7 ${className}`} aria-labelledby="android-login-title">
         <div className="flex items-start gap-3">
-          <span className="rounded-xl bg-orange-50 p-2.5 text-orange-700"><AndroidIcon /></span>
-          <div className="min-w-0 flex-1"><h2 id="android-login-title" className="font-black text-[var(--omlu-text-primary)]">Using Android?</h2><p className="mt-1 text-sm leading-6 text-[var(--omlu-text-secondary)]">Get the OMLU app for faster access to restaurant operations.</p></div>
+          <span className="rounded-lg bg-[var(--omlu-accent-soft)] p-2.5 text-[var(--omlu-accent-text)]"><AndroidIcon /></span>
+          <div className="min-w-0 flex-1"><h2 id="android-login-title" className="text-lg font-semibold leading-6 tracking-tight">Using Android?</h2><p className="omlu-public-copy mt-2">Get the OMLU app for faster access to restaurant operations.</p></div>
         </div>
-        <div className="mt-4"><DownloadLink compact /></div>
+        <div className="mt-5"><DownloadLink variant="login" /></div>
       </aside>
     );
   }
 
   return (
-    <section className={`overflow-hidden rounded-3xl border border-[var(--omlu-border)] bg-[var(--omlu-elevated-surface)] text-[var(--omlu-text-primary)] shadow-2xl ${className}`} aria-labelledby="android-download-title">
-      <div className="grid items-center gap-8 p-6 sm:p-9 lg:grid-cols-[1.35fr_0.65fr] lg:p-12">
+    <section className={`rounded-2xl border border-[var(--omlu-border)] bg-[var(--omlu-primary-surface)] text-[var(--omlu-text-primary)] ${className}`} aria-labelledby="android-download-title">
+      <div className="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-[1.35fr_0.65fr] lg:p-10">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-orange-400">Available on Android</p>
-          <h2 id="android-download-title" className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">OMLU for Android</h2>
-          <p className="mt-4 max-w-2xl text-lg font-bold text-[var(--omlu-text-primary)]">Run your restaurant from anywhere.</p>
-          <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--omlu-text-secondary)]">Manage tables, orders, kitchen activity, staff, billing, and restaurant status from the OMLU Android app.</p>
-          <div className="mt-6"><DownloadLink /></div>
-          <p className="mt-3 text-xs font-semibold text-[var(--omlu-text-muted)]">Direct APK download • Android only • Android 7.0 or later</p>
-          <p className="mt-2 text-xs leading-5 text-[var(--omlu-text-secondary)]">Your browser may ask permission to install apps from this source.</p>
-          <div className="mt-5 max-w-xl text-sm text-[var(--omlu-text-secondary)]">
-            <button type="button" aria-expanded={helpOpen} aria-controls="omlu-apk-install-help" onClick={() => setHelpOpen((open) => !open)} className="rounded-md font-bold text-orange-500 outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--omlu-page-background)]">How to install the APK <span aria-hidden="true">{helpOpen ? "−" : "+"}</span></button>
-            {helpOpen && <ol id="omlu-apk-install-help" className="mt-3 list-decimal space-y-1.5 pl-5 leading-6 text-[var(--omlu-text-secondary)]"><li>Download the OMLU APK.</li><li>Open the downloaded file.</li><li>Allow installation from the browser if Android asks.</li><li>Tap Install.</li><li>Open OMLU and sign in.</li></ol>}
+          <p className="omlu-landing-eyebrow">Available on Android</p>
+          <h2 id="android-download-title" className="omlu-public-section-title mt-2">OMLU for Android</h2>
+          <p className="mt-3 text-lg font-medium leading-7">Run your restaurant from anywhere.</p>
+          <p className="omlu-public-copy mt-2 max-w-[60ch] text-pretty">Manage tables, orders, kitchen activity, staff, billing, and restaurant status from the OMLU Android app.</p>
+          <div className="mt-5"><DownloadLink /></div>
+          <p className="mt-4 text-sm font-medium leading-6 text-[var(--omlu-public-copy)]">Direct APK download • Android only • Android 7.0 or later</p>
+          <p className="mt-1 text-sm leading-6 text-[var(--omlu-public-copy)]">Your browser may ask permission to install apps from this source.</p>
+          <div className="mt-2 max-w-xl text-sm text-[var(--omlu-public-copy)]">
+            <button type="button" aria-expanded={helpOpen} aria-controls="omlu-apk-install-help" onClick={() => setHelpOpen((open) => !open)} className="omlu-landing-text-link inline-flex min-h-11 items-center gap-1.5 rounded-lg font-semibold text-[var(--omlu-text-primary)] underline underline-offset-4">How to install the APK <span aria-hidden="true">{helpOpen ? "−" : "+"}</span></button>
+            {helpOpen && <ol id="omlu-apk-install-help" className="mt-1 list-decimal space-y-1.5 pl-5 leading-6 text-[var(--omlu-text-secondary)]"><li>Download the OMLU APK.</li><li>Open the downloaded file.</li><li>Allow installation from the browser if Android asks.</li><li>Tap Install.</li><li>Open OMLU and sign in.</li></ol>}
           </div>
         </div>
         <div className="hidden justify-center lg:flex" aria-hidden="true">
-          <div className="relative h-64 w-40 rotate-2 rounded-[2.25rem] border-[6px] border-[var(--omlu-border-strong)] bg-[var(--omlu-primary-surface)] p-3 shadow-2xl motion-safe:transition-transform motion-safe:hover:-translate-y-1">
+          <div className="relative h-56 w-36 rotate-2 rounded-[2rem] border-[5px] border-[var(--omlu-border-strong)] bg-[var(--omlu-page-background)] p-3">
             <div className="mx-auto h-1.5 w-12 rounded-full bg-[var(--omlu-border-strong)]" />
-            <div className="mt-12 flex flex-col items-center text-center"><span className="rounded-2xl bg-orange-600 p-4 text-[var(--omlu-primary-action-text)]"><AndroidIcon className="h-9 w-9" /></span><span className="mt-4 text-xl font-black">OMLU</span><span className="mt-1 text-[10px] font-bold uppercase tracking-widest text-[var(--omlu-text-muted)]">Restaurant operations</span></div>
+            <div className="mt-8 flex flex-col items-center text-center"><span className="rounded-xl bg-[var(--omlu-primary-action)] p-3 text-[var(--omlu-primary-action-text)]"><AndroidIcon className="size-8" /></span><span className="mt-3 text-lg font-bold">OMLU</span><span className="mt-1 text-[10px] font-bold uppercase tracking-widest text-[var(--omlu-text-muted)]">Restaurant operations</span></div>
           </div>
         </div>
       </div>
